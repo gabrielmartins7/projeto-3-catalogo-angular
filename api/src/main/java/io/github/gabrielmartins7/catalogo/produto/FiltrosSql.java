@@ -17,9 +17,6 @@ import org.springframework.data.jpa.domain.Specification;
  */
 final class FiltrosSql {
 
-	/** Caractere que tira o significado especial de % e _ no LIKE. */
-	private static final char ESCAPE = '!';
-
 	private FiltrosSql() {
 	}
 
@@ -27,7 +24,7 @@ final class FiltrosSql {
 		List<Specification<Produto>> condicoes = new ArrayList<>();
 
 		if (filtro.busca() != null && !filtro.busca().isBlank()) {
-			condicoes.add(nomeOuSku(filtro.busca().strip()));
+			condicoes.add(BuscaPorTexto.de(filtro.busca().strip()));
 		}
 		if (filtro.categoria() != null) {
 			condicoes.add((produto, consulta, cb) -> cb.equal(produto.get("categoria"), filtro.categoria()));
@@ -41,26 +38,6 @@ final class FiltrosSql {
 
 		// allOf junta tudo com AND. Lista vazia = sem WHERE, traz todos.
 		return Specification.allOf(condicoes);
-	}
-
-	/**
-	 * Exemplo: "cafe" vira {@code nome LIKE '%cafe%' OR sku LIKE 'cafe%'} e acha "Café em grãos" e
-	 * "Cafeteira". Quem ignora o acento é a collation do MySQL, não o Java.
-	 */
-	private static Specification<Produto> nomeOuSku(String busca) {
-		String texto = escapar(busca);
-		return (produto, consulta, cb) -> cb.or(
-				cb.like(produto.get("nome"), "%" + texto + "%", ESCAPE),
-				cb.like(produto.get("sku"), texto + "%", ESCAPE));
-	}
-
-	/**
-	 * No LIKE, % é "qualquer texto" e _ é "qualquer caractere". Sem escapar, buscar "100%" acharia também
-	 * "1000 peças". Com o escape, vira {@code 100!%} e procura o % de verdade.
-	 * O próprio ! é trocado primeiro, senão os ! postos nas linhas de baixo seriam escapados de novo.
-	 */
-	private static String escapar(String texto) {
-		return texto.replace("!", "!!").replace("%", "!%").replace("_", "!_");
 	}
 
 }

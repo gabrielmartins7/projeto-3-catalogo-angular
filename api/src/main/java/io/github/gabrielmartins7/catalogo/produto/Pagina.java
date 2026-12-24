@@ -12,7 +12,8 @@ import org.springframework.data.domain.Page;
  *
  * <p><b>Page ou Slice?</b> O {@code Page} roda duas consultas: os itens e um {@code COUNT(*)} para o total.
  * O {@code Slice} roda só a primeira e sabe apenas se existe uma próxima página. Usamos Page porque a tela
- * vai mostrar "página 1 de 3". O preço do COUNT aparece na etapa 3.
+ * vai mostrar "página 1 de 3". Com 1 milhão de linhas, esse COUNT leva cerca de 80 ms: hoje é a parte mais
+ * cara da listagem. Quem não precisa do total usa a {@link Rolagem}.
  */
 public record Pagina<T>(List<T> itens, int pagina, int tamanho, long total, int totalPaginas) {
 

@@ -17,7 +17,7 @@ import org.springframework.data.domain.Sort;
  * </pre>
  * Todos são opcionais. Parâmetro ausente chega como {@code null} e quer dizer "não filtre por isto".
  *
- * @param busca     parte do nome ou começo do SKU
+ * @param busca     palavras do nome ou começo do SKU; veja {@link BuscaPorTexto}
  * @param categoria uma das constantes de {@link Categoria}
  * @param precoMin  inclusive: precoMin=50 traz também o que custa exatamente 50
  * @param precoMax  inclusive
@@ -45,7 +45,7 @@ public record FiltroDeProdutos(
 				message = "use nome, preco, estoque ou criadoEm, com ,asc ou ,desc")
 		String ordem,
 
-		// O teto evita um deslocamento absurdo no banco. O custo de páginas distantes é assunto da etapa 3.
+		// O teto evita um deslocamento absurdo no banco. Para ir longe na lista, use a rolagem por cursor.
 		@Min(value = 0, message = "começa em 0")
 		@Max(value = 100_000, message = "vai até 100000")
 		Integer pagina,
@@ -68,18 +68,29 @@ public record FiltroDeProdutos(
 		}
 	}
 
+	/** Página e ordenação, no formato do Spring Data. Página 2 de 20 itens vira {@code LIMIT 40, 20}. */
+	Pageable paginacao() {
+		return PageRequest.of(pagina, tamanho, ordenacao());
+	}
+
 	/**
-	 * Converte para o que o Spring Data entende. Exemplo: "preco,desc", página 2, tamanho 20 vira
-	 * {@code ORDER BY preco DESC, id ASC LIMIT 40, 20}.
+	 * Exemplo: "preco,desc" vira {@code ORDER BY preco DESC, id DESC}.
 	 *
 	 * <p><b>Por que o id no fim?</b> Desempate. Se 50 produtos custam 10,00, o banco pode devolvê-los numa
 	 * ordem diferente a cada consulta: um produto apareceria na página 1 E na 2, e outro em nenhuma.
-	 * Como o id não se repete, a ordem fica sempre a mesma.
+	 *
+	 * <p><b>Por que o id segue a MESMA direção?</b> O índice guarda (preco, id), os dois crescentes, e o
+	 * MySQL pode lê-lo de trás para a frente: preco DESC, id DESC. Já "preco DESC, id ASC" não é nenhuma das
+	 * duas leituras. O índice seria ignorado e a tabela inteira ordenada: 400 ms em vez de 0,1 ms.
 	 */
-	Pageable paginacao() {
-		String[] partes = ordem.split(",");
-		var direcao = partes.length == 2 ? Sort.Direction.fromString(partes[1]) : Sort.Direction.ASC;
-		return PageRequest.of(pagina, tamanho, Sort.by(direcao, partes[0]).and(Sort.by("id")));
+	Sort ordenacao() {
+		var direcao = ordem.endsWith(",desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+		return Sort.by(direcao, campoDaOrdem(), "id");
+	}
+
+	/** "preco,desc" devolve "preco". */
+	String campoDaOrdem() {
+		return ordem.split(",")[0];
 	}
 
 }

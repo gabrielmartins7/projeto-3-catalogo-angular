@@ -30,7 +30,7 @@ Lista produtos por página. Todos os parâmetros são opcionais, e os filtros se
 
 | Parâmetro | Exemplo | O que faz | Padrão |
 |---|---|---|---|
-| `busca` | `cafe` | Parte do nome ou começo do SKU, sem diferenciar acento nem maiúscula | |
+| `busca` | `cafe` | Começo das palavras do nome, ou começo do SKU, sem diferenciar acento nem maiúscula | |
 | `categoria` | `CASA` | `ELETRONICOS`, `LIVROS`, `CASA`, `ESPORTE`, `BRINQUEDOS` ou `BELEZA` | |
 | `precoMin`, `precoMax` | `50` | Faixa de preço, com os limites incluídos | |
 | `ordem` | `preco,desc` | `nome`, `preco`, `estoque` ou `criadoEm`, com `,asc` ou `,desc` | `nome,asc` |
@@ -40,6 +40,18 @@ Lista produtos por página. Todos os parâmetros são opcionais, e os filtros se
 ```bash
 curl "localhost:8080/api/produtos?busca=cafe&ordem=preco,desc"
 ```
+
+### GET /api/produtos/rolagem
+
+Os mesmos filtros, sem número de página e sem total. A resposta traz `proximo`; mande esse valor em `cursor` para receber a continuação. `null` quer dizer que acabou.
+
+```json
+{ "itens": [ ... ], "proximo": "bm9tZSxhc2N8..." }
+```
+
+Com 1 milhão de produtos, a página 45.000 leva 1.320 ms pela listagem comum e 17 ms pela rolagem. As medições e os índices estão em [`api/dados/INDICES.md`](api/dados/INDICES.md).
+
+### Erros
 
 Parâmetro inválido responde `400` em [Problem Details](https://www.rfc-editor.org/rfc/rfc9457), com a mensagem por campo:
 

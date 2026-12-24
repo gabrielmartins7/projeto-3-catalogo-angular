@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -100,10 +101,39 @@ class ListarProdutosApiTest {
 		listar("busca", "cas-").andExpect(jsonPath("$.itens[*].sku", containsInAnyOrder("CAS-1", "CAS-2", "CAS-3")));
 	}
 
-	/** "100%" acha só a toalha. Sem o escape, o % seria curinga e traria também "1000 peças". */
+	/** Todas as palavras são obrigatórias, em qualquer ordem, e cada uma casa pelo começo. */
 	@Test
-	void porcentagemNaBuscaNaoECuringa() throws Exception {
-		listar("busca", "100%").andExpect(jsonPath("$.itens[*].sku", contains("CAS-3")));
+	void buscaExigeTodasAsPalavras() throws Exception {
+		listar("busca", "ital cafe").andExpect(jsonPath("$.itens[*].sku", contains("CAS-2")));
+		listar("busca", "cafe atlas").andExpect(jsonPath("$.total").value(0));
+	}
+
+	/** "com" está na lista de palavras ignoradas do InnoDB; a migração V3 desliga essa lista. */
+	@Test
+	void buscaAchaPalavraComumDoPortugues() throws Exception {
+		inserir("CAS-4", "Mesa com gaveta", "CASA", "200.00");
+		listar("busca", "mesa com gaveta").andExpect(jsonPath("$.itens[*].sku", contains("CAS-4")));
+	}
+
+	/** Palavra de 2 letras não entra no índice de texto: cai no "nome começa com". */
+	@Test
+	void buscaCurtaUsaOComecoDoNome() throws Exception {
+		inserir("ELE-1", "TV 50 polegadas", "ELETRONICOS", "2500.00");
+		listar("busca", "tv").andExpect(jsonPath("$.itens[*].sku", contains("ELE-1")));
+	}
+
+	/** Só símbolos: não pode virar curinga e trazer tudo. */
+	@Test
+	void porcentagemSozinhaNaoTrazTudo() throws Exception {
+		listar("busca", "%").andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+	}
+
+	/** Operadores do índice de texto digitados pelo usuário não podem causar erro 500. */
+	@ParameterizedTest
+	@ValueSource(strings = {"\"cafe", "+cafe*", "-cafe", "(cafe", "cafe@", "~cafe<>", "cafe'"})
+	void simbolosNaBuscaNaoQuebramAConsulta(String busca) throws Exception {
+		listar("busca", busca).andExpect(status().isOk())
+				.andExpect(jsonPath("$.itens[*].sku", contains("CAS-1", "CAS-2")));
 	}
 
 	/** Os filtros se somam com AND, e os limites de preço são inclusivos (74.50 e 89.90 entram). */
