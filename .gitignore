@@ -1,0 +1,9 @@
+# Vale para o repositório inteiro. O api/ e o web/ têm também o .gitignore próprio
+# (target/ no Java, node_modules/ e dist/ no Angular). O Git soma as regras.
+
+# Configuração do editor: tem caminhos que só existem nesta máquina (JDK e Node).
+/.vscode/
+
+# Senhas e variáveis locais nunca entram no repositório.
+.env
+.env.*
