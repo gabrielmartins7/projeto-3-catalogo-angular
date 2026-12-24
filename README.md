@@ -51,6 +51,23 @@ Os mesmos filtros, sem número de página e sem total. A resposta traz `proximo`
 
 Com 1 milhão de produtos, a página 45.000 leva 1.320 ms pela listagem comum e 17 ms pela rolagem. As medições e os índices estão em [`api/dados/INDICES.md`](api/dados/INDICES.md).
 
+### Um produto
+
+| Chamada | Resposta |
+|---|---|
+| `GET /api/produtos/{id}` | `200` com o produto completo, inclusive `versao`; `404` se não existe |
+| `POST /api/produtos` | `201` com o header `Location`; `400` com a mensagem por campo |
+| `PUT /api/produtos/{id}` | `200` com a versão nova; `400`; `404`; `409` se outra pessoa salvou antes |
+
+O `PUT` exige a `versao` recebida no `GET`. Se ela não for mais a atual, a resposta é `409` e nada é gravado: assim, uma pessoa não apaga sem querer a edição da outra. O `sku` não muda depois do cadastro.
+
+Há corpos de exemplo em [`api/dados/exemplos`](api/dados/exemplos):
+
+```bash
+cd api
+curl -i -X POST localhost:8080/api/produtos -H "Content-Type: application/json" --data "@dados/exemplos/cadastro.json"
+```
+
 ### Erros
 
 Parâmetro inválido responde `400` em [Problem Details](https://www.rfc-editor.org/rfc/rfc9457), com a mensagem por campo:

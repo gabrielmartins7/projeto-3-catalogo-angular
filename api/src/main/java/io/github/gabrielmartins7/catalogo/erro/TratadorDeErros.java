@@ -2,12 +2,15 @@ package io.github.gabrielmartins7.catalogo.erro;
 
 import java.util.Map;
 import java.util.TreeMap;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.databind.DatabindException;
 
 /**
  * Transforma exceções em respostas de erro, num lugar só. Formato Problem Details (RFC 9457):
@@ -37,6 +40,40 @@ class TratadorDeErros {
 	@ExceptionHandler(CampoInvalidoException.class)
 	ProblemDetail campoInvalido(CampoInvalidoException erro) {
 		return problema(Map.of(erro.getCampo(), erro.getMessage()));
+	}
+
+	/**
+	 * O JSON não pôde virar objeto. Dois casos:
+	 * <ul>
+	 * <li>Valor de tipo errado num campo ({@code "categoria": "XYZ"}, {@code "preco": "caro"}): o Jackson
+	 * informa o caminho, e respondemos no campo certo, como nos outros erros.</li>
+	 * <li>JSON quebrado ou ausente: não há campo para culpar.</li>
+	 * </ul>
+	 */
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	ProblemDetail corpoIlegivel(HttpMessageNotReadableException erro) {
+		if (erro.getCause() instanceof DatabindException causa && !causa.getPath().isEmpty()
+				&& causa.getPath().getLast().getPropertyName() != null) {
+			return problema(Map.of(causa.getPath().getLast().getPropertyName(), "valor inválido"));
+		}
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "O corpo da requisição não é um JSON válido");
+	}
+
+	@ExceptionHandler(NaoEncontradoException.class)
+	ProblemDetail naoEncontrado(NaoEncontradoException erro) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, erro.getMessage());
+	}
+
+	/**
+	 * Duas pessoas editaram o mesmo registro. 409 Conflict, e não 400: os dados enviados estão certos, o que
+	 * mudou foi o estado no servidor. A tela deve oferecer recarregar.
+	 *
+	 * <p>A primeira exceção vem da nossa comparação; a segunda, do {@code @Version} do Hibernate.
+	 */
+	@ExceptionHandler({ConflitoDeVersaoException.class, OptimisticLockingFailureException.class})
+	ProblemDetail conflitoDeVersao() {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+				"Outra pessoa alterou este registro. Recarregue e refaça a sua alteração.");
 	}
 
 	/**
