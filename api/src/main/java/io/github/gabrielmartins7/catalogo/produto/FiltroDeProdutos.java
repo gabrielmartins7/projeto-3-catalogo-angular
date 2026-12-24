@@ -26,15 +26,15 @@ import org.springframework.data.domain.Sort;
  * @param tamanho   itens por página, de 1 a 100
  */
 public record FiltroDeProdutos(
-		@Size(max = 100, message = "use no máximo 100 caracteres")
+		@Size(max = 100, message = "{texto.maximo}")
 		String busca,
 
 		Categoria categoria,
 
-		@PositiveOrZero(message = "não pode ser negativo")
+		@PositiveOrZero(message = "{numero.negativo}")
 		BigDecimal precoMin,
 
-		@PositiveOrZero(message = "não pode ser negativo")
+		@PositiveOrZero(message = "{numero.negativo}")
 		BigDecimal precoMax,
 
 		// LISTA DO QUE É PERMITIDO. Só estes campos ordenam. Se a API aceitasse qualquer nome:
@@ -42,17 +42,17 @@ public record FiltroDeProdutos(
 		//  - ordem=xyz viraria erro 500;
 		//  - um campo interno futuro (ex.: custo) vazaria a posição dele pela ordem dos itens.
 		@Pattern(regexp = "(nome|preco|estoque|criadoEm)(,(asc|desc))?",
-				message = "use nome, preco, estoque ou criadoEm, com ,asc ou ,desc")
+				message = "{ordem.formato}")
 		String ordem,
 
 		// O teto evita um deslocamento absurdo no banco. Para ir longe na lista, use a rolagem por cursor.
-		@Min(value = 0, message = "começa em 0")
-		@Max(value = 100_000, message = "vai até 100000")
+		@Min(value = 0, message = "{pagina.minimo}")
+		@Max(value = 100_000, message = "{pagina.maximo}")
 		Integer pagina,
 
 		// Sem o teto, tamanho=1000000 traria a tabela inteira para a memória e derrubaria a API.
-		@Min(value = 1, message = "use de 1 a 100")
-		@Max(value = 100, message = "use de 1 a 100")
+		@Min(value = 1, message = "{tamanho.faixa}")
+		@Max(value = 100, message = "{tamanho.faixa}")
 		Integer tamanho) {
 
 	/** Construtor compacto: roda antes de guardar os campos. Aqui entram os valores padrão. */

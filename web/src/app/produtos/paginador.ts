@@ -1,6 +1,6 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Traduz } from '../idioma/traduz';
 
 /**
  * Anterior, Próxima e "Página 2 de 50".
@@ -10,17 +10,21 @@ import { RouterLink } from '@angular/router';
  */
 @Component({
   selector: 'app-paginador',
-  imports: [DecimalPipe, RouterLink],
+  imports: [RouterLink, Traduz],
   template: `
-    <nav aria-label="Páginas de produtos">
+    <nav [attr.aria-label]="'paginador.titulo' | traduz">
       @if (pagina() > 0) {
-        <a [routerLink]="[]" [queryParams]="anterior()" queryParamsHandling="merge">Anterior</a>
+        <a [routerLink]="[]" [queryParams]="anterior()" queryParamsHandling="merge">{{
+          'paginador.anterior' | traduz
+        }}</a>
       }
-      <span>Página {{ pagina() + 1 | number }} de {{ totalPaginas() | number }}</span>
+      <span>{{
+        'paginador.posicao' | traduz: { atual: pagina() + 1, total: totalPaginas() }
+      }}</span>
       @if (pagina() + 1 < totalPaginas()) {
-        <a [routerLink]="[]" [queryParams]="{ pagina: pagina() + 1 }" queryParamsHandling="merge"
-          >Próxima</a
-        >
+        <a [routerLink]="[]" [queryParams]="{ pagina: pagina() + 1 }" queryParamsHandling="merge">{{
+          'paginador.proxima' | traduz
+        }}</a>
       }
     </nav>
   `,

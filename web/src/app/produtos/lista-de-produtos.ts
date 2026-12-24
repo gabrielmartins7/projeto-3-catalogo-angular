@@ -1,7 +1,7 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { lerErroDaApi } from '../erro-da-api';
+import { Traduz } from '../idioma/traduz';
 import { Filtros } from './filtros';
 import { Paginador } from './paginador';
 import { FiltroDeProdutos, Pagina, ProdutoResumo } from './produto';
@@ -18,38 +18,36 @@ import { TabelaDeProdutos } from './tabela-de-produtos';
  */
 @Component({
   selector: 'app-lista-de-produtos',
-  imports: [DecimalPipe, Filtros, Paginador, RouterLink, TabelaDeProdutos],
+  imports: [Filtros, Paginador, RouterLink, TabelaDeProdutos, Traduz],
   template: `
-    <h2>Produtos</h2>
-    <p><a routerLink="/produtos/novo" queryParamsHandling="preserve">Novo produto</a></p>
+    <h2>{{ 'lista.titulo' | traduz }}</h2>
+    <p>
+      <a routerLink="/produtos/novo" queryParamsHandling="preserve">{{ 'lista.novo' | traduz }}</a>
+    </p>
 
     <app-filtros [filtro]="filtro()" [erros]="erro()?.campos ?? {}" (mudou)="filtrar($event)" />
 
     @if (erro(); as erro) {
       <!-- role="alert": o leitor de tela interrompe e lê na hora. -->
       <div role="alert" class="erro">
-        <p>{{ erro.mensagem }}</p>
+        <p>{{ erro.mensagem | traduz }}</p>
         <!-- Campos que não aparecem no filtro, como ?pagina=abc digitado na URL. -->
         @for (aviso of errosSemCampo(); track aviso) {
           <p>{{ aviso }}</p>
         }
       </div>
       @if (erro.podeRepetir) {
-        <button type="button" (click)="produtos.reload()">Tentar de novo</button>
+        <button type="button" (click)="produtos.reload()">
+          {{ 'comum.tentarDeNovo' | traduz }}
+        </button>
       }
     } @else {
       <!-- role="status": anuncia o total novo sem tirar o foco de quem está digitando. -->
       <p role="status">
         @if (pagina(); as pagina) {
-          @if (pagina.total === 0) {
-            Nenhum produto encontrado.
-          } @else if (pagina.total === 1) {
-            1 produto encontrado.
-          } @else {
-            {{ pagina.total | number }} produtos encontrados.
-          }
+          {{ 'lista.total' | traduz: { n: pagina.total } }}
         } @else {
-          Carregando...
+          {{ 'comum.carregando' | traduz }}
         }
       </p>
 
@@ -67,10 +65,10 @@ import { TabelaDeProdutos } from './tabela-de-produtos';
         } @else if (pagina.total > 0) {
           <!-- Link antigo para a página 40, mas hoje só existem 12. -->
           <p>
-            Esta página não existe mais.
-            <a [routerLink]="[]" [queryParams]="{ pagina: null }" queryParamsHandling="merge"
-              >Ir para a primeira</a
-            >
+            {{ 'lista.paginaInexistente' | traduz }}
+            <a [routerLink]="[]" [queryParams]="{ pagina: null }" queryParamsHandling="merge">{{
+              'lista.irParaPrimeira' | traduz
+            }}</a>
           </p>
         }
       }

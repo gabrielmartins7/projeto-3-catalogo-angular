@@ -1,6 +1,7 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { IdiomaService } from '../idioma/idioma-service';
 import {
   CadastroDeProduto,
   EdicaoDeProduto,
@@ -14,6 +15,7 @@ import {
 @Service()
 export class ProdutoService {
   private readonly httpClient = inject(HttpClient);
+  private readonly idiomaService = inject(IdiomaService);
 
   /**
    * Devolve a listagem como signals (value, isLoading, error).
@@ -27,13 +29,19 @@ export class ProdutoService {
    * Só pode ser chamado na criação de um componente (contexto de injeção), porque o resource morre com ele.
    */
   listar(filtro: () => FiltroDeProdutos): HttpResourceRef<Pagina<ProdutoResumo> | undefined> {
-    return httpResource<Pagina<ProdutoResumo>>(() => ({
-      url: '/api/produtos',
-      params: semVazios(filtro()),
-    }));
+    return httpResource<Pagina<ProdutoResumo>>(() => {
+      // Ler o idioma aqui faz a lista ser pedida de novo quando ele muda. É o que traduz um erro de filtro
+      // já na tela, porque esse texto vem da API. (O header quem põe é o idiomaInterceptor.)
+      this.idiomaService.idioma();
+      return { url: '/api/produtos', params: semVazios(filtro()) };
+    });
   }
 
-  /** Um produto, para edição. Sem id (cadastro), devolve undefined e o httpResource não busca nada. */
+  /**
+   * Um produto, para edição. Sem id (cadastro), devolve undefined e o httpResource não busca nada.
+   *
+   * Este NÃO lê o idioma, de propósito: buscar de novo apagaria o que o usuário já digitou.
+   */
   buscar(id: () => string | undefined): HttpResourceRef<ProdutoDetalhe | undefined> {
     return httpResource<ProdutoDetalhe>(() => {
       const valor = id();

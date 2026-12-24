@@ -44,7 +44,7 @@ public class ProdutoService {
 		}
 		catch (DataIntegrityViolationException erro) {
 			if (violou(erro, "uk_produto_sku")) {
-				throw new CampoInvalidoException("sku", "já existe um produto com este SKU");
+				throw new CampoInvalidoException("sku", "sku.repetido");
 			}
 			throw erro; // qualquer outra restrição é defeito nosso: melhor o 500 do que uma mensagem errada
 		}
@@ -75,7 +75,7 @@ public class ProdutoService {
 	}
 
 	private Produto encontrar(Long id) {
-		return produtoRepository.findById(id).orElseThrow(() -> new NaoEncontradoException("Nenhum produto com o id " + id));
+		return produtoRepository.findById(id).orElseThrow(() -> new NaoEncontradoException("produto.naoEncontrado", id));
 	}
 
 	/** O MySQL informa o nome com a tabela na frente: "produto.uk_produto_sku". */
@@ -129,7 +129,7 @@ public class ProdutoService {
 		// Sem ela, min=100 e max=50 devolveria uma lista vazia, e o usuário acharia que não há produtos.
 		if (filtro.precoMin() != null && filtro.precoMax() != null
 				&& filtro.precoMin().compareTo(filtro.precoMax()) > 0) {
-			throw new CampoInvalidoException("precoMax", "deve ser maior ou igual ao preço mínimo");
+			throw new CampoInvalidoException("precoMax", "preco.faixa");
 		}
 	}
 

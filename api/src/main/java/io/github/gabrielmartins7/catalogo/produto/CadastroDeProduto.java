@@ -18,32 +18,35 @@ import java.util.Locale;
  *
  * <p>Os limites repetem os da tabela, de propósito. O banco é a última defesa, mas a mensagem dele é ruim
  * ("Data too long for column 'nome'"). Aqui o usuário recebe todos os erros de uma vez, cada um no seu campo.
+ *
+ * <p>As mensagens entre chaves são CÓDIGOS. O texto de cada um está em messages.properties (português),
+ * messages_en.properties e messages_es.properties. Exemplo: {@code {nome.informe}} vira "informe o nome".
  */
 public record CadastroDeProduto(
-		@NotNull(message = "informe o SKU")
-		@Pattern(regexp = "[A-Z]{3}-\\d{4,7}", message = "use 3 letras, hífen e de 4 a 7 números, como CAS-0001")
+		@NotNull(message = "{sku.informe}")
+		@Pattern(regexp = "[A-Z]{3}-\\d{4,7}", message = "{sku.formato}")
 		String sku,
 
 		// NotBlank recusa null, "" e "   ". NotNull deixaria passar os dois últimos.
-		@NotBlank(message = "informe o nome")
-		@Size(max = 120, message = "use no máximo 120 caracteres")
+		@NotBlank(message = "{nome.informe}")
+		@Size(max = 120, message = "{texto.maximo}")
 		String nome,
 
-		@Size(max = 1000, message = "use no máximo 1000 caracteres")
+		@Size(max = 1000, message = "{texto.maximo}")
 		String descricao,
 
-		@NotNull(message = "escolha a categoria")
+		@NotNull(message = "{categoria.escolha}")
 		Categoria categoria,
 
 		// Digits espelha o DECIMAL(10,2). Sem ele, 19.999 seria arredondado pelo banco sem ninguém saber.
-		@NotNull(message = "informe o preço")
-		@PositiveOrZero(message = "não pode ser negativo")
-		@Digits(integer = 8, fraction = 2, message = "use até 8 dígitos e 2 casas decimais")
+		@NotNull(message = "{preco.informe}")
+		@PositiveOrZero(message = "{numero.negativo}")
+		@Digits(integer = 8, fraction = 2, message = "{preco.casas}")
 		BigDecimal preco,
 
 		// Integer, e não int: com int, um campo ausente viraria 0 em silêncio.
-		@NotNull(message = "informe o estoque")
-		@PositiveOrZero(message = "não pode ser negativo")
+		@NotNull(message = "{estoque.informe}")
+		@PositiveOrZero(message = "{numero.negativo}")
 		Integer estoque) implements DadosDoProduto {
 
 	/** Roda ANTES da validação, então "cas-0099 " é aceito como "CAS-0099". */

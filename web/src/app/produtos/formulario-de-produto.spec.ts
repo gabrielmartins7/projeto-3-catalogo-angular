@@ -189,7 +189,7 @@ describe('FormularioDeProduto', () => {
 
   it('no conflito, avisa sem perder a digitação e permite carregar a versão atual', async () => {
     await abrirEdicao();
-    TestBed.inject(AvisoService).mostrar('Outro: produto salvo.'); // sobra do salvamento anterior
+    TestBed.inject(AvisoService).mostrar('form.salvo', { nome: 'Outro' }); // sobra do salvamento anterior
     preencher({ nome: 'Edição do Beto' });
     await salvar();
     http

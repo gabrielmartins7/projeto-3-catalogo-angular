@@ -1,7 +1,9 @@
 package io.github.gabrielmartins7.catalogo.erro;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import org.springframework.context.MessageSource;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -20,26 +22,36 @@ import tools.jackson.databind.DatabindException;
  *   "erros": { "tamanho": "use de 1 a 100", "categoria": "valor inválido: XYZ" }
  * }
  * </pre>
- * O mapa {@code erros} usa o nome do campo como chave. É ele que vai permitir, na etapa 6, mostrar cada
- * mensagem embaixo do campo certo do formulário.
+ * O mapa {@code erros} usa o nome do campo como chave. É ele que permite à tela mostrar cada mensagem
+ * embaixo do campo certo do formulário.
+ *
+ * <p><b>Idioma:</b> cada método recebe um {@link Locale}, que o Spring tira do header da requisição
+ * ({@code Accept-Language: en}). O {@link MessageSource} usa esse idioma para escolher o arquivo:
+ * messages_en.properties, messages_es.properties ou, para todo o resto, messages.properties (português).
  */
 @RestControllerAdvice
 class TratadorDeErros {
 
+	private final MessageSource messageSource;
+
+	TratadorDeErros(MessageSource messageSource) {
+		this.messageSource = messageSource;
+	}
+
 	/** O {@code @Valid} reprovou algum campo, ou o texto da URL não pôde ser convertido. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	ProblemDetail dadosInvalidos(MethodArgumentNotValidException erro) {
+	ProblemDetail dadosInvalidos(MethodArgumentNotValidException erro, Locale idioma) {
 		Map<String, String> erros = new TreeMap<>(); // ordem alfabética: resposta sempre igual
 		for (FieldError campo : erro.getBindingResult().getFieldErrors()) {
 			// Dois erros no mesmo campo: fica o primeiro.
-			erros.putIfAbsent(campo.getField(), mensagem(campo));
+			erros.putIfAbsent(campo.getField(), mensagem(campo, idioma));
 		}
-		return problema(erros);
+		return problema(erros, idioma);
 	}
 
 	@ExceptionHandler(CampoInvalidoException.class)
-	ProblemDetail campoInvalido(CampoInvalidoException erro) {
-		return problema(Map.of(erro.getCampo(), erro.getMessage()));
+	ProblemDetail campoInvalido(CampoInvalidoException erro, Locale idioma) {
+		return problema(Map.of(erro.getCampo(), traduzir(erro.getCodigo(), idioma)), idioma);
 	}
 
 	/**
@@ -51,17 +63,20 @@ class TratadorDeErros {
 	 * </ul>
 	 */
 	@ExceptionHandler(HttpMessageNotReadableException.class)
-	ProblemDetail corpoIlegivel(HttpMessageNotReadableException erro) {
+	ProblemDetail corpoIlegivel(HttpMessageNotReadableException erro, Locale idioma) {
 		if (erro.getCause() instanceof DatabindException causa && !causa.getPath().isEmpty()
 				&& causa.getPath().getLast().getPropertyName() != null) {
-			return problema(Map.of(causa.getPath().getLast().getPropertyName(), "valor inválido"));
+			String campo = causa.getPath().getLast().getPropertyName();
+			return problema(Map.of(campo, traduzir("valor.invalido", idioma)), idioma);
 		}
-		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "O corpo da requisição não é um JSON válido");
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, traduzir("json.invalido", idioma));
 	}
 
 	@ExceptionHandler(NaoEncontradoException.class)
-	ProblemDetail naoEncontrado(NaoEncontradoException erro) {
-		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, erro.getMessage());
+	ProblemDetail naoEncontrado(NaoEncontradoException erro, Locale idioma) {
+		// O id vai como TEXTO. Como número, o {0} o formataria: "id 999.999" em vez de "id 999999".
+		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+				traduzir(erro.getCodigo(), idioma, erro.getId().toString()));
 	}
 
 	/**
@@ -71,23 +86,29 @@ class TratadorDeErros {
 	 * <p>A primeira exceção vem da nossa comparação; a segunda, do {@code @Version} do Hibernate.
 	 */
 	@ExceptionHandler({ConflitoDeVersaoException.class, OptimisticLockingFailureException.class})
-	ProblemDetail conflitoDeVersao() {
-		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-				"Outra pessoa alterou este registro. Recarregue e refaça a sua alteração.");
+	ProblemDetail conflitoDeVersao(Locale idioma) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, traduzir("conflito", idioma));
 	}
 
 	/**
 	 * isBindingFailure = falhou a CONVERSÃO (precoMin=abc, categoria=XYZ), antes da validação. A mensagem
 	 * padrão do Spring mostraria nomes de classes Java ao usuário, então ela é trocada por uma simples.
 	 */
-	private static String mensagem(FieldError campo) {
-		return campo.isBindingFailure() ? "valor inválido: " + campo.getRejectedValue() : campo.getDefaultMessage();
+	private String mensagem(FieldError campo, Locale idioma) {
+		return campo.isBindingFailure()
+				? traduzir("valor.invalido.qual", idioma, String.valueOf(campo.getRejectedValue()))
+				: campo.getDefaultMessage(); // já veio traduzida: o Spring resolve os {codigos} das anotações
 	}
 
-	private static ProblemDetail problema(Map<String, String> erros) {
-		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dados inválidos");
+	private ProblemDetail problema(Map<String, String> erros, Locale idioma) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, traduzir("dados.invalidos", idioma));
 		problema.setProperty("erros", erros);
 		return problema;
+	}
+
+	/** Exemplo: {@code traduzir("produto.naoEncontrado", idioma, "9")} dá "Nenhum produto com o id 9". */
+	private String traduzir(String codigo, Locale idioma, Object... valores) {
+		return messageSource.getMessage(codigo, valores, idioma);
 	}
 
 }

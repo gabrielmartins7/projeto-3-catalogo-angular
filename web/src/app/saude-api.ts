@@ -1,5 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
+import { Chave } from './idioma/textos/pt-br';
+import { Traduz } from './idioma/traduz';
 
 /** Parte que interessa da resposta do Actuator. Exemplo: { "status": "UP" } */
 interface Saude {
@@ -12,10 +14,11 @@ interface Saude {
  */
 @Component({
   selector: 'app-saude-api',
+  imports: [Traduz],
   template: `
     <!-- role="status": o leitor de tela anuncia a mudança do texto sem tirar o foco do usuário. -->
-    <p role="status">{{ mensagem() }}</p>
-    <button type="button" (click)="saude.reload()">Verificar de novo</button>
+    <p role="status">{{ mensagem() | traduz }}</p>
+    <button type="button" (click)="saude.reload()">{{ 'saude.verificar' | traduz }}</button>
   `,
 })
 export class SaudeApi {
@@ -30,10 +33,12 @@ export class SaudeApi {
    *
    * A ordem importa: com erro, ler value() LANÇA exceção. Por isso o error() vem antes.
    * Exemplo: Spring desligado -> o proxy responde 5xx -> error() preenchido -> "fora do ar".
+   *
+   * Guarda a CHAVE do texto, e não o texto: quem traduz é o template.
    */
-  protected readonly mensagem = computed(() => {
-    if (this.saude.isLoading()) return 'Verificando a API...';
-    if (this.saude.error()) return 'API fora do ar';
-    return this.saude.value()?.status === 'UP' ? 'API no ar' : 'API com problema';
+  protected readonly mensagem = computed<Chave>(() => {
+    if (this.saude.isLoading()) return 'saude.verificando';
+    if (this.saude.error()) return 'saude.foraDoAr';
+    return this.saude.value()?.status === 'UP' ? 'saude.noAr' : 'saude.comProblema';
   });
 }

@@ -1,3 +1,5 @@
+import { Chave } from '../idioma/textos/pt-br';
+
 /**
  * Formatos que a API devolve. São os mesmos records do Java (ProdutoResumo e Pagina).
  *
@@ -16,14 +18,17 @@ export const CATEGORIAS = [
 ] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
-/** Record<Categoria, string> obriga a ter TODAS as categorias: esquecer uma é erro de compilação. */
-export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
-  ELETRONICOS: 'Eletrônicos',
-  LIVROS: 'Livros',
-  CASA: 'Casa',
-  ESPORTE: 'Esporte',
-  BRINQUEDOS: 'Brinquedos',
-  BELEZA: 'Beleza',
+/**
+ * Chave do texto de cada categoria; o template traduz com | traduz. Record<Categoria, ...> obriga a ter
+ * TODAS as categorias: esquecer uma é erro de compilação.
+ */
+export const NOME_DA_CATEGORIA: Record<Categoria, Chave> = {
+  ELETRONICOS: 'categoria.ELETRONICOS',
+  LIVROS: 'categoria.LIVROS',
+  CASA: 'categoria.CASA',
+  ESPORTE: 'categoria.ESPORTE',
+  BRINQUEDOS: 'categoria.BRINQUEDOS',
+  BELEZA: 'categoria.BELEZA',
 };
 
 export interface ProdutoResumo {

@@ -1,5 +1,6 @@
 import { Component, computed, Directive, inject, input } from '@angular/core';
 import { FieldTree, FORM_FIELD } from '@angular/forms/signals';
+import { Traduz } from '../idioma/traduz';
 
 /**
  * Mensagens de erro de um campo. Uso, logo depois do campo com id="nome":
@@ -10,11 +11,12 @@ import { FieldTree, FORM_FIELD } from '@angular/forms/signals';
  */
 @Component({
   selector: 'app-erro-do-campo',
+  imports: [Traduz],
   host: { class: 'erro' },
   template: `
     @if (campo()().touched()) {
       @for (erro of campo()().errors(); track $index) {
-        <span>{{ erro.message ?? 'valor inválido' }}</span>
+        <span>{{ erro.message ?? ('validacao.invalido' | traduz) }}</span>
       }
     }
   `,

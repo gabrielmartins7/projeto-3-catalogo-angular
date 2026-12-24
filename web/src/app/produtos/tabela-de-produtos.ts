@@ -1,11 +1,14 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IdiomaService } from '../idioma/idioma-service';
+import { Chave } from '../idioma/textos/pt-br';
+import { Traduz } from '../idioma/traduz';
 import { NOME_DA_CATEGORIA, ProdutoResumo } from './produto';
 
 /** Uma coluna. Sem "campo", ela não ordena. O campo é o nome que a API aceita em ?ordem=. */
 interface Coluna {
-  titulo: string;
+  titulo: Chave;
   campo?: string;
   numero?: boolean;
 }
@@ -13,12 +16,14 @@ interface Coluna {
 /** Mostra os produtos e avisa quando o usuário pede outra ordenação. */
 @Component({
   selector: 'app-tabela-de-produtos',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, Traduz],
   template: `
     <table>
       <!-- caption: o título da tabela para o leitor de tela. Fica fora da vista, mas não do áudio. -->
       <caption class="so-leitor">
-        Produtos do catálogo
+        {{
+          'lista.legenda' | traduz
+        }}
       </caption>
       <thead>
         <tr>
@@ -32,11 +37,11 @@ interface Coluna {
               @if (coluna.campo; as campo) {
                 <!-- Botão de verdade: funciona com Tab e Enter. Um clique no th só funcionaria com mouse. -->
                 <button type="button" (click)="ordenar(campo)">
-                  {{ coluna.titulo }}
+                  {{ coluna.titulo | traduz }}
                   <span aria-hidden="true">{{ seta(campo) }}</span>
                 </button>
               } @else {
-                {{ coluna.titulo }}
+                {{ coluna.titulo | traduz }}
               }
             </th>
           }
@@ -53,10 +58,18 @@ interface Coluna {
               }}</a>
             </th>
             <td>{{ produto.sku }}</td>
-            <td>{{ nomeDaCategoria[produto.categoria] }}</td>
-            <td class="numero">{{ produto.preco | currency }}</td>
-            <td class="numero">{{ produto.estoque | number }}</td>
-            <td>{{ produto.criadoEm | date: 'shortDate' }}</td>
+            <td>{{ nomeDaCategoria[produto.categoria] | traduz }}</td>
+            <!--
+              O último argumento dos pipes é o idioma do formato. Os do meio, undefined, mantêm o padrão.
+              A moeda é fixa em BRL: traduzir a tela não converte reais em dólares.
+              Preço 1499,9:  pt-BR "R$ 1.499,90"   en "R$1,499.90"   es "1.499,90 R$"
+              Sem o 'R$' explícito, em espanhol sairia "1.499,90 BRL".
+            -->
+            <td class="numero">
+              {{ produto.preco | currency: 'BRL' : 'R$' : undefined : idioma() }}
+            </td>
+            <td class="numero">{{ produto.estoque | number: undefined : idioma() }}</td>
+            <td>{{ produto.criadoEm | date: 'mediumDate' : undefined : idioma() }}</td>
           </tr>
         }
       </tbody>
@@ -101,15 +114,16 @@ export class TabelaDeProdutos {
   readonly ordem = input.required<string>();
   readonly ordemMudou = output<string>();
 
+  protected readonly idioma = inject(IdiomaService).idioma;
   protected readonly nomeDaCategoria = NOME_DA_CATEGORIA;
 
   protected readonly colunas: Coluna[] = [
-    { titulo: 'Nome', campo: 'nome' },
-    { titulo: 'SKU' },
-    { titulo: 'Categoria' },
-    { titulo: 'Preço', campo: 'preco', numero: true },
-    { titulo: 'Estoque', campo: 'estoque', numero: true },
-    { titulo: 'Cadastro', campo: 'criadoEm' },
+    { titulo: 'produto.nome', campo: 'nome' },
+    { titulo: 'produto.sku' },
+    { titulo: 'produto.categoria' },
+    { titulo: 'produto.preco', campo: 'preco', numero: true },
+    { titulo: 'produto.estoque', campo: 'estoque', numero: true },
+    { titulo: 'produto.cadastro', campo: 'criadoEm' },
   ];
 
   /** "preco,desc" vira { campo: 'preco', desc: true }. "preco" sozinho é crescente, como na API. */

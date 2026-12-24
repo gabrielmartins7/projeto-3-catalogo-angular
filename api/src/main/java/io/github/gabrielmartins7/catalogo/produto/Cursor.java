@@ -59,7 +59,7 @@ final class Cursor {
 	}
 
 	private static CampoInvalidoException invalido() {
-		return new CampoInvalidoException("cursor", "inválido para esta ordenação; recomece sem cursor");
+		return new CampoInvalidoException("cursor", "cursor.invalido");
 	}
 
 }

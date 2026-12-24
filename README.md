@@ -32,6 +32,17 @@ http://localhost:4200/produtos?busca=cafe&categoria=CASA&ordem=preco,desc
 
 O cadastro fica em `/produtos/novo` e a edição em `/produtos/{id}`. Os erros da API aparecem no campo certo, e, se outra pessoa salvou antes, a tela avisa sem perder o que foi digitado.
 
+### Idiomas
+
+Português, inglês e espanhol, trocados no topo da página sem recarregar. Na primeira visita vale o idioma do navegador; depois, a última escolha.
+
+Para acrescentar um texto da tela:
+
+1. Crie a chave em [`pt-br.ts`](web/src/app/idioma/textos/pt-br.ts). O projeto para de compilar até ela existir em `en.ts` e `es.ts`.
+2. Use no template: `{{ 'form.salvar' | traduz }}`.
+
+As mensagens de erro da API ficam em [`messages*.properties`](api/src/main/resources), e o idioma vem do header `Accept-Language`.
+
 ## API
 
 ### GET /api/produtos
@@ -79,6 +90,8 @@ curl -i -X POST localhost:8080/api/produtos -H "Content-Type: application/json" 
 ```
 
 ### Erros
+
+As mensagens saem em português, inglês ou espanhol, conforme o header `Accept-Language`. Sem ele, ou em outro idioma, saem em português.
 
 Parâmetro inválido responde `400` em [Problem Details](https://www.rfc-editor.org/rfc/rfc9457), com a mensagem por campo:
 

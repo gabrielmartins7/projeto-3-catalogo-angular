@@ -219,4 +219,33 @@ class SalvarProdutosApiTest {
 		mockMvc.perform(get("/api/produtos/abc")).andExpect(status().isNotFound());
 	}
 
+	/** O mesmo erro em cada idioma. "fr" não tem tradução e cai no português; "en-US" usa o "en". */
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			pt-BR | Dados inválidos  | use no máximo 120 caracteres | use até 8 dígitos e 2 casas decimais
+			en-US | Invalid data     | use at most 120 characters   | use up to 8 digits and 2 decimal places
+			es    | Datos no válidos | use como máximo 120 caracteres | use hasta 8 dígitos y 2 decimales
+			fr    | Dados inválidos  | use no máximo 120 caracteres | use até 8 dígitos e 2 casas decimais
+			""")
+	void errosSaemNoIdiomaPedido(String idioma, String detalhe, String nome, String preco) throws Exception {
+		String json = CHALEIRA.replace("Chaleira", "x".repeat(121)).replace("89.9", "19.999");
+		mockMvc.perform(post("/api/produtos").header("Accept-Language", idioma)
+						.contentType(MediaType.APPLICATION_JSON).content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value(detalhe))
+				.andExpect(jsonPath("$.erros.nome").value(nome))
+				.andExpect(jsonPath("$.erros.preco").value(preco));
+	}
+
+	/** Mensagens que não vêm de anotação: a do service (SKU repetido) e a do 404. */
+	@Test
+	void errosDasRegrasTambemSaoTraduzidos() throws Exception {
+		cadastrar(CHALEIRA);
+		mockMvc.perform(post("/api/produtos").header("Accept-Language", "en")
+						.contentType(MediaType.APPLICATION_JSON).content(CHALEIRA))
+				.andExpect(jsonPath("$.erros.sku").value("a product with this SKU already exists"));
+		mockMvc.perform(get("/api/produtos/999999").header("Accept-Language", "es"))
+				.andExpect(jsonPath("$.detail").value("Ningún producto con el id 999999"));
+	}
+
 }

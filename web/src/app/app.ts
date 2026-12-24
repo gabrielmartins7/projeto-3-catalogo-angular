@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AvisoService } from './aviso-service';
+import { SeletorDeIdioma } from './idioma/seletor-de-idioma';
+import { Traduz } from './idioma/traduz';
 import { SaudeApi } from './saude-api';
 
 /**
@@ -11,10 +13,11 @@ import { SaudeApi } from './saude-api';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SaudeApi],
+  imports: [RouterOutlet, SaudeApi, SeletorDeIdioma, Traduz],
   template: `
     <header>
-      <h1>Catálogo de produtos</h1>
+      <h1>{{ 'app.titulo' | traduz }}</h1>
+      <app-seletor-de-idioma />
     </header>
     <!-- main: marca o conteúdo principal; o leitor de tela pula direto para cá. -->
     <main>
@@ -26,6 +29,14 @@ import { SaudeApi } from './saude-api';
     <footer>
       <app-saude-api />
     </footer>
+  `,
+  styles: `
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
   `,
 })
 export class App {

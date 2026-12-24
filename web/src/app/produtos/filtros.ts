@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, input, linkedSignal, output } from '@angular/core';
+import { Traduz } from '../idioma/traduz';
 import { CATEGORIAS, FiltroDeProdutos, NOME_DA_CATEGORIA } from './produto';
 
 /** Espera depois da última tecla antes de buscar. */
@@ -10,16 +11,21 @@ export const ESPERA_DA_BUSCA_MS = 300;
  */
 @Component({
   selector: 'app-filtros',
+  imports: [Traduz],
   template: `
     <!-- role="search": o leitor de tela lista esta área como "busca". -->
-    <form role="search" aria-label="Filtrar produtos" (submit)="$event.preventDefault()">
+    <form
+      role="search"
+      [attr.aria-label]="'filtros.titulo' | traduz"
+      (submit)="$event.preventDefault()"
+    >
       <div class="campo">
         <!-- for + id ligam o texto ao campo: clicar no rótulo foca o campo, e o leitor de tela o anuncia. -->
-        <label for="busca">Buscar</label>
+        <label for="busca">{{ 'filtros.buscar' | traduz }}</label>
         <input
           id="busca"
           type="search"
-          placeholder="Nome ou SKU"
+          [placeholder]="'filtros.dica' | traduz"
           maxlength="100"
           [value]="texto()"
           (input)="digitou(valorDe($event))"
@@ -27,12 +33,12 @@ export const ESPERA_DA_BUSCA_MS = 300;
       </div>
 
       <div class="campo">
-        <label for="categoria">Categoria</label>
+        <label for="categoria">{{ 'produto.categoria' | traduz }}</label>
         <select id="categoria" (change)="mudou.emit({ categoria: valorDe($event) })">
-          <option value="" [selected]="!filtro().categoria">Todas</option>
+          <option value="" [selected]="!filtro().categoria">{{ 'filtros.todas' | traduz }}</option>
           @for (categoria of categorias; track categoria) {
             <option [value]="categoria" [selected]="filtro().categoria === categoria">
-              {{ nomeDaCategoria[categoria] }}
+              {{ nomeDaCategoria[categoria] | traduz }}
             </option>
           }
         </select>
@@ -40,7 +46,7 @@ export const ESPERA_DA_BUSCA_MS = 300;
 
       <!-- (change), e não (input): dispara ao sair do campo ou no Enter, e não a cada número digitado. -->
       <div class="campo">
-        <label for="precoMin">Preço mínimo</label>
+        <label for="precoMin">{{ 'filtros.precoMin' | traduz }}</label>
         <input
           id="precoMin"
           type="number"
@@ -57,7 +63,7 @@ export const ESPERA_DA_BUSCA_MS = 300;
       </div>
 
       <div class="campo">
-        <label for="precoMax">Preço máximo</label>
+        <label for="precoMax">{{ 'filtros.precoMax' | traduz }}</label>
         <input
           id="precoMax"
           type="number"
@@ -73,7 +79,7 @@ export const ESPERA_DA_BUSCA_MS = 300;
         }
       </div>
 
-      <button type="button" (click)="limpar()">Limpar filtros</button>
+      <button type="button" (click)="limpar()">{{ 'filtros.limpar' | traduz }}</button>
     </form>
   `,
   styles: `

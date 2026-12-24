@@ -16,6 +16,9 @@ import { Router, RouterLink } from '@angular/router';
 import { AvisoService } from '../aviso-service';
 import { ErroDaApi, lerErroDaApi } from '../erro-da-api';
 import { CampoAcessivel, ErroDoCampo } from '../formulario/erro-do-campo';
+import { IdiomaService, Parametros } from '../idioma/idioma-service';
+import { Chave } from '../idioma/textos/pt-br';
+import { Traduz } from '../idioma/traduz';
 import {
   Categoria,
   CATEGORIAS,
@@ -52,24 +55,26 @@ function camposDe(produto: ProdutoDetalhe | undefined): CamposDoProduto {
 /** Cadastro (/produtos/novo) e edição (/produtos/11) na mesma tela. O que muda é ter ou não um id. */
 @Component({
   selector: 'app-formulario-de-produto',
-  imports: [CampoAcessivel, ErroDoCampo, FormField, FormRoot, RouterLink],
+  imports: [CampoAcessivel, ErroDoCampo, FormField, FormRoot, RouterLink, Traduz],
   template: `
-    <h2>{{ id() ? 'Editar produto' : 'Novo produto' }}</h2>
+    <h2>{{ (id() ? 'form.editar' : 'form.novo') | traduz }}</h2>
 
     @if (erroAoCarregar(); as erro) {
-      <p role="alert" class="erro">{{ erro.mensagem }}</p>
+      <p role="alert" class="erro">{{ erro.mensagem | traduz }}</p>
       @if (erro.podeRepetir) {
-        <button type="button" (click)="produto.reload()">Tentar de novo</button>
+        <button type="button" (click)="produto.reload()">
+          {{ 'comum.tentarDeNovo' | traduz }}
+        </button>
       }
     } @else if (id() && !produto.hasValue()) {
-      <p role="status">Carregando...</p>
+      <p role="status">{{ 'comum.carregando' | traduz }}</p>
     } @else {
       @if (falha(); as falha) {
         <div role="alert" class="erro">
-          <p>{{ falha.mensagem }}</p>
+          <p>{{ falha.mensagem | traduz }}</p>
           @if (falha.conflito) {
             <button type="button" (click)="recarregar()">
-              Descartar a minha edição e carregar a atual
+              {{ 'form.descartar' | traduz }}
             </button>
           }
         </div>
@@ -78,42 +83,42 @@ function camposDe(produto: ProdutoDetalhe | undefined): CamposDoProduto {
       <!-- [formRoot] cuida do submit: impede o recarregamento da página, valida e chama o "action". -->
       <form [formRoot]="formulario">
         <div class="campo">
-          <label for="sku">SKU</label>
+          <label for="sku">{{ 'produto.sku' | traduz }}</label>
           <input id="sku" [formField]="formulario.sku" autocomplete="off" />
           <app-erro-do-campo id="erro-sku" [campo]="formulario.sku" />
         </div>
 
         <div class="campo">
-          <label for="nome">Nome</label>
+          <label for="nome">{{ 'produto.nome' | traduz }}</label>
           <input id="nome" [formField]="formulario.nome" autocomplete="off" />
           <app-erro-do-campo id="erro-nome" [campo]="formulario.nome" />
         </div>
 
         <div class="campo">
-          <label for="categoria">Categoria</label>
+          <label for="categoria">{{ 'produto.categoria' | traduz }}</label>
           <select id="categoria" [formField]="formulario.categoria">
-            <option value="">Escolha</option>
+            <option value="">{{ 'form.escolha' | traduz }}</option>
             @for (categoria of categorias; track categoria) {
-              <option [value]="categoria">{{ nomeDaCategoria[categoria] }}</option>
+              <option [value]="categoria">{{ nomeDaCategoria[categoria] | traduz }}</option>
             }
           </select>
           <app-erro-do-campo id="erro-categoria" [campo]="formulario.categoria" />
         </div>
 
         <div class="campo">
-          <label for="preco">Preço (R$)</label>
+          <label for="preco">{{ 'produto.precoEmReais' | traduz }}</label>
           <input id="preco" type="number" step="0.01" [formField]="formulario.preco" />
           <app-erro-do-campo id="erro-preco" [campo]="formulario.preco" />
         </div>
 
         <div class="campo">
-          <label for="estoque">Estoque</label>
+          <label for="estoque">{{ 'produto.estoque' | traduz }}</label>
           <input id="estoque" type="number" [formField]="formulario.estoque" />
           <app-erro-do-campo id="erro-estoque" [campo]="formulario.estoque" />
         </div>
 
         <div class="campo">
-          <label for="descricao">Descrição (opcional)</label>
+          <label for="descricao">{{ 'produto.descricaoOpcional' | traduz }}</label>
           <textarea id="descricao" rows="4" [formField]="formulario.descricao"></textarea>
           <app-erro-do-campo id="erro-descricao" [campo]="formulario.descricao" />
         </div>
@@ -124,9 +129,13 @@ function camposDe(produto: ProdutoDetalhe | undefined): CamposDoProduto {
             Clicando, as mensagens aparecem e o foco vai para o primeiro campo errado.
             Clique duplo não duplica o cadastro: o submit() ignora o segundo enquanto o primeiro não termina.
           -->
-          <button type="submit">{{ formulario().submitting() ? 'Salvando...' : 'Salvar' }}</button>
+          <button type="submit">
+            {{ (formulario().submitting() ? 'form.salvando' : 'form.salvar') | traduz }}
+          </button>
           <!-- preserve: volta para a lista com o mesmo filtro e a mesma página de antes. -->
-          <a routerLink="/produtos" queryParamsHandling="preserve">Cancelar</a>
+          <a routerLink="/produtos" queryParamsHandling="preserve">{{
+            'form.cancelar' | traduz
+          }}</a>
         </div>
       </form>
     }
@@ -151,6 +160,7 @@ function camposDe(produto: ProdutoDetalhe | undefined): CamposDoProduto {
 export class FormularioDeProduto {
   private readonly produtoService = inject(ProdutoService);
   private readonly avisoService = inject(AvisoService);
+  private readonly idiomaService = inject(IdiomaService);
   private readonly router = inject(Router);
 
   /** Vem da rota produtos/:id. Em produtos/novo, fica undefined. */
@@ -179,33 +189,40 @@ export class FormularioDeProduto {
    *
    * As regras repetem as da API, e as duas são necessárias. Aqui é CONFORTO: resposta na hora. Na API é
    * SEGURANÇA: qualquer um pode chamá-la sem passar por esta tela.
+   *
+   * A mensagem é uma FUNÇÃO (veja texto(), logo abaixo). Com um texto pronto, a troca de idioma deixaria na
+   * tela o erro no idioma antigo.
    */
   protected readonly formulario = form(
     this.campos,
     (produto) => {
       // Só leitura não é validado. Prefira readonly a disabled: o leitor de tela ainda alcança o campo.
       readonly(produto.sku, () => this.id() !== undefined);
-      required(produto.sku, { message: 'informe o SKU' });
+      required(produto.sku, { message: this.texto('validacao.sku') });
       pattern(produto.sku, /^\s*[A-Za-z]{3}-\d{4,7}\s*$/, {
-        message: 'use 3 letras, hífen e de 4 a 7 números, como CAS-0001',
+        message: this.texto('validacao.formatoDoSku'),
       });
 
       // required aceitaria "   "; por isso uma regra própria. Sem retorno = sem erro.
       validate(produto.nome, ({ value }) =>
-        value().trim() ? undefined : { kind: 'vazio', message: 'informe o nome' },
+        value().trim()
+          ? undefined
+          : { kind: 'vazio', message: this.idiomaService.traduzir('validacao.nome') },
       );
-      maxLength(produto.nome, 120, { message: 'use no máximo 120 caracteres' });
-      maxLength(produto.descricao, 1000, { message: 'use no máximo 1000 caracteres' });
+      maxLength(produto.nome, 120, { message: this.texto('validacao.maximo', { maximo: 120 }) });
+      maxLength(produto.descricao, 1000, {
+        message: this.texto('validacao.maximo', { maximo: 1000 }),
+      });
 
-      required(produto.categoria, { message: 'escolha a categoria' });
+      required(produto.categoria, { message: this.texto('validacao.categoria') });
 
-      required(produto.preco, { message: 'informe o preço' });
-      min(produto.preco, 0, { message: 'não pode ser negativo' });
+      required(produto.preco, { message: this.texto('validacao.preco') });
+      min(produto.preco, 0, { message: this.texto('validacao.negativo') });
       // As casas decimais ficam por conta da API, de propósito: teste com 19,999 e veja o erro dela
       // aparecer no campo, igual aos outros.
 
-      required(produto.estoque, { message: 'informe o estoque' });
-      min(produto.estoque, 0, { message: 'não pode ser negativo' });
+      required(produto.estoque, { message: this.texto('validacao.estoque') });
+      min(produto.estoque, 0, { message: this.texto('validacao.negativo') });
     },
     {
       submission: {
@@ -216,8 +233,13 @@ export class FormularioDeProduto {
     },
   );
 
+  /** Devolve a função que traduz, para o Signal Forms chamar sempre que o idioma mudar. */
+  private texto(chave: Chave, parametros?: Parametros): () => string {
+    return () => this.idiomaService.traduzir(chave, parametros);
+  }
+
   /**
-   * Chama a API e traduz o resultado. O que este método DEVOLVE são erros de campo: o Signal Forms os
+   * Chama a API e interpreta o resultado. O que este método DEVOLVE são erros de campo: o Signal Forms os
    * guarda junto com os da validação local e os apaga quando o usuário mexe no campo.
    */
   private async salvar(): Promise<ValidationError.WithOptionalFieldTree[] | undefined> {
@@ -233,7 +255,7 @@ export class FormularioDeProduto {
       const salvo = atual
         ? await this.produtoService.editar(atual.id, { ...dados, versao: atual.versao })
         : await this.produtoService.cadastrar({ ...dados, sku });
-      this.avisoService.mostrar(`${salvo.nome}: produto salvo.`);
+      this.avisoService.mostrar('form.salvo', { nome: salvo.nome });
       await this.router.navigate(['/produtos'], { queryParamsHandling: 'preserve' });
       return undefined;
     } catch (erro) {

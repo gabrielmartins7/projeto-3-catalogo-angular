@@ -16,27 +16,27 @@ import java.math.BigDecimal;
  * @param versao a que veio no GET. Diz ao servidor "editei a partir desta versão"
  */
 public record EdicaoDeProduto(
-		@NotBlank(message = "informe o nome")
-		@Size(max = 120, message = "use no máximo 120 caracteres")
+		@NotBlank(message = "{nome.informe}")
+		@Size(max = 120, message = "{texto.maximo}")
 		String nome,
 
-		@Size(max = 1000, message = "use no máximo 1000 caracteres")
+		@Size(max = 1000, message = "{texto.maximo}")
 		String descricao,
 
-		@NotNull(message = "escolha a categoria")
+		@NotNull(message = "{categoria.escolha}")
 		Categoria categoria,
 
-		@NotNull(message = "informe o preço")
-		@PositiveOrZero(message = "não pode ser negativo")
-		@Digits(integer = 8, fraction = 2, message = "use até 8 dígitos e 2 casas decimais")
+		@NotNull(message = "{preco.informe}")
+		@PositiveOrZero(message = "{numero.negativo}")
+		@Digits(integer = 8, fraction = 2, message = "{preco.casas}")
 		BigDecimal preco,
 
-		@NotNull(message = "informe o estoque")
-		@PositiveOrZero(message = "não pode ser negativo")
+		@NotNull(message = "{estoque.informe}")
+		@PositiveOrZero(message = "{numero.negativo}")
 		Integer estoque,
 
 		// Obrigatória: se fosse opcional, bastaria esquecê-la para sobrescrever a edição de outra pessoa.
-		@NotNull(message = "informe a versão recebida ao abrir o produto")
+		@NotNull(message = "{versao.informe}")
 		Integer versao) implements DadosDoProduto {
 
 	public EdicaoDeProduto {
