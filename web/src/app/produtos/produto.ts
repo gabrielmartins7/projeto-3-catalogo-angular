@@ -1,0 +1,57 @@
+/**
+ * Formatos que a API devolve. São os mesmos records do Java (ProdutoResumo e Pagina).
+ *
+ * Interface só existe durante a compilação: ela NÃO confere o que chega pela rede. Se a API mudar um
+ * nome, o TypeScript não avisa; quem pega é o teste de ponta a ponta (etapa 9).
+ */
+
+/** "as const" transforma a lista em valores fixos, e o tipo Categoria sai dela: 'CASA' | 'LIVROS' | ... */
+export const CATEGORIAS = [
+  'ELETRONICOS',
+  'LIVROS',
+  'CASA',
+  'ESPORTE',
+  'BRINQUEDOS',
+  'BELEZA',
+] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
+
+/** Record<Categoria, string> obriga a ter TODAS as categorias: esquecer uma é erro de compilação. */
+export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
+  ELETRONICOS: 'Eletrônicos',
+  LIVROS: 'Livros',
+  CASA: 'Casa',
+  ESPORTE: 'Esporte',
+  BRINQUEDOS: 'Brinquedos',
+  BELEZA: 'Beleza',
+};
+
+export interface ProdutoResumo {
+  id: number;
+  sku: string;
+  nome: string;
+  categoria: Categoria;
+  preco: number;
+  estoque: number;
+  /** Data em UTC, como texto. Exemplo: "2026-11-01T07:45:00Z". O DatePipe converte para o fuso local. */
+  criadoEm: string;
+}
+
+export interface Pagina<T> {
+  itens: T[];
+  /** Começa em 0. A tela mostra pagina + 1. */
+  pagina: number;
+  tamanho: number;
+  total: number;
+  totalPaginas: number;
+}
+
+/** Os filtros exatamente como estão na URL: texto, ou undefined quando ausente. */
+export interface FiltroDeProdutos {
+  busca?: string;
+  categoria?: string;
+  precoMin?: string;
+  precoMax?: string;
+  ordem?: string;
+  pagina?: string;
+}

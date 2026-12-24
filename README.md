@@ -22,6 +22,14 @@ npm ci
 npm start                   # no PowerShell, se der erro de execução de scripts: npm.cmd start
 ```
 
+## Tela
+
+A listagem fica em `/produtos`. Busca, categoria, faixa de preço, ordenação e página moram na URL, então F5, o botão Voltar e links compartilhados preservam o filtro:
+
+```
+http://localhost:4200/produtos?busca=cafe&categoria=CASA&ordem=preco,desc
+```
+
 ## API
 
 ### GET /api/produtos

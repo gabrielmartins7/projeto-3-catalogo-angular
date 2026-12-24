@@ -17,10 +17,12 @@ import { SaudeApi } from './saude-api';
     </header>
     <!-- main: marca o conteúdo principal; o leitor de tela pula direto para cá. -->
     <main>
-      <app-saude-api />
-      <!-- Aqui entra a tela da rota atual. A listagem chega na etapa 5. -->
+      <!-- A tela da rota atual entra logo depois desta marca. -->
       <router-outlet />
     </main>
+    <footer>
+      <app-saude-api />
+    </footer>
   `,
 })
 export class App {}
