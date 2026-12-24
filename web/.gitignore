@@ -39,6 +39,10 @@ testem.log
 /typings
 __screenshots__/
 
+# Playwright: relatório e gravações das falhas
+/playwright-report
+/test-results
+
 # System files
 .DS_Store
 Thumbs.db

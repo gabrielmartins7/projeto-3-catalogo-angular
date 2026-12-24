@@ -4,7 +4,7 @@ import { Chave } from '../idioma/textos/pt-br';
  * Formatos que a API devolve. São os mesmos records do Java (ProdutoResumo e Pagina).
  *
  * Interface só existe durante a compilação: ela NÃO confere o que chega pela rede. Se a API mudar um
- * nome, o TypeScript não avisa; quem pega é o teste de ponta a ponta (etapa 9).
+ * nome, o TypeScript não avisa; quem pega é o teste de ponta a ponta (pasta e2e).
  */
 
 /** "as const" transforma a lista em valores fixos, e o tipo Categoria sai dela: 'CASA' | 'LIVROS' | ... */

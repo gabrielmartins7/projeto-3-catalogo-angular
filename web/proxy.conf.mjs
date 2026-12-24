@@ -9,7 +9,9 @@
 //
 // Assim o código usa caminhos relativos ("/api/...") e a API não precisa liberar CORS.
 // Em produção, quem faz este papel é o servidor web (nginx, por exemplo).
-const api = { target: 'http://localhost:8080', secure: false };
+//
+// API_URL: os testes de ponta a ponta sobem outra API, na 8082, e avisam por esta variável.
+const api = { target: process.env.API_URL ?? 'http://localhost:8080', secure: false };
 
 export default {
   '/api': api, // endpoints do catálogo, a partir da etapa 2

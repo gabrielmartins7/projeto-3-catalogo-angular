@@ -1,0 +1,10 @@
+{
+  // Só para o editor e para o "npx tsc -p e2e"; quem roda os testes é o Playwright.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../playwright.config.ts"],
+  "references": []
+}

@@ -110,4 +110,12 @@ O `spring-boot:run` liga o perfil `dev`, que cadastra 24 produtos de exemplo. O 
 ```bash
 cd api && ./mvnw verify               # sobe um MySQL descartável com Testcontainers
 cd web && npm test -- --watch=false
+cd web && npm run e2e                 # ponta a ponta: Chrome, tela, API e MySQL juntos
 ```
+
+O `e2e` usa [Playwright](https://playwright.dev/) e o Chrome instalado na máquina. Ele sobe a própria API (8082), a própria tela (4201) e um MySQL descartável, então pode rodar com o ambiente de desenvolvimento ligado. Precisa do Docker e do JDK 25 no `JAVA_HOME`.
+
+| Comando | Para quê |
+|---|---|
+| `npm run e2e -- --ui` | Escolher um teste e ver cada passo |
+| `npx playwright show-report` | Abrir o relatório, com a gravação das falhas |

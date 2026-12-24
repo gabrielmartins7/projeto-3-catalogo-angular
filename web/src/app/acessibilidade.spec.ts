@@ -15,7 +15,7 @@ import { TituloTraduzido } from './idioma/titulo-traduzido';
  * não sabe se a tela funciona com o teclado; por isso a segunda metade dos testes segue o foco.
  *
  * O contraste das cores fica de fora: o jsdom não desenha a página. Ele é medido no navegador de verdade, nos
- * testes de ponta a ponta (etapa 9).
+ * testes de ponta a ponta (e2e/acessibilidade.spec.ts).
  */
 describe('acessibilidade', () => {
   let fixture: ComponentFixture<App>;
