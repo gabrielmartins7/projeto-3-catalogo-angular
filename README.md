@@ -1,11 +1,17 @@
 # Catálogo de produtos
 
-Catálogo com listagem filtrada, ordenada e paginada, e cadastro de produtos. Projeto de estudo, em construção.
+Catálogo com listagem filtrada, ordenada e paginada, e cadastro de produtos. Projeto de estudo, com dados fictícios.
+
+- **Filtro na URL:** F5, botão Voltar e link compartilhado preservam a busca.
+- **Erro no campo certo:** a API valida, e a tela mostra cada mensagem ao lado do campo.
+- **1 milhão de produtos:** índices e rolagem por cursor, com as medições em [`INDICES.md`](api/dados/INDICES.md).
+- **Edição simultânea:** quem salva por último é avisado, em vez de apagar a edição do outro.
+- **Três idiomas** e **acessibilidade** conferida com axe e teclado.
 
 | Pasta | O que é | Stack |
 |---|---|---|
 | [`api/`](api/) | API REST | Java 25, Spring Boot 4, Flyway, MySQL 9.7 |
-| [`web/`](web/) | Tela | Angular 22, TypeScript, Vitest |
+| [`web/`](web/) | Tela | Angular 22, TypeScript, Vitest, Playwright |
 
 ## Como rodar
 
@@ -119,3 +125,18 @@ O `e2e` usa [Playwright](https://playwright.dev/) e o Chrome instalado na máqui
 |---|---|
 | `npm run e2e -- --ui` | Escolher um teste e ver cada passo |
 | `npx playwright show-report` | Abrir o relatório, com a gravação das falhas |
+
+## Decisões
+
+| Decisão | Por quê | O custo |
+|---|---|---|
+| API e tela no mesmo repositório | Uma mudança que mexe nas duas entra num commit só | A esteira testa as duas mesmo quando só uma muda |
+| Filtro na URL, e não em memória | F5 e links funcionam sem código extra | Todo filtro precisa ser lido e validado a partir de texto |
+| Paginação comum na tela, e cursor à parte | A tela precisa do total e de pular para uma página | As últimas páginas da listagem comum são lentas |
+| Trava otimista (`versao`) | Ninguém fica bloqueado enquanto outro edita | Quem perde a corrida precisa revisar e salvar de novo |
+| Tradução própria, sem biblioteca | Chave faltando não compila | Não há ferramenta pronta para tradutores |
+| Poucos testes de ponta a ponta | São os mais lentos; as regras ficam nos testes da API e da tela | Uma combinação rara entre as duas pode escapar |
+
+## O que não tem
+
+Login, exclusão de produtos, imagens e publicação em servidor. O `proxy.conf.mjs` só vale para desenvolvimento: em produção, um servidor web precisa entregar a tela e repassar `/api` para a API.

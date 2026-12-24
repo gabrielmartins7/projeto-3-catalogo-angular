@@ -19,7 +19,9 @@ export default defineConfig({
   // Os testes rodam ao mesmo tempo. Só funciona porque cada um cria os próprios produtos (veja apoio.ts).
   fullyParallel: true,
   // Navegadores ao mesmo tempo. Mais que isso disputa o processador com o Spring e o MySQL e atrasa todos.
-  workers: 4,
+  // Na esteira são 2, porque a máquina do GitHub tem só 4 processadores para tudo.
+  // process.env['CI']: variável que o GitHub Actions cria sozinho, com o valor "true".
+  workers: process.env['CI'] ? 2 : 4,
   // Na esteira, falha se alguém esquecer um test.only, que faria todos os outros serem pulados.
   forbidOnly: !!process.env['CI'],
   reporter: [['list'], ['html', { open: 'never' }]],
