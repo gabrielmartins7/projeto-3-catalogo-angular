@@ -15,13 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProdutoService {
 
-	private final ProdutoRepository produtos;
+	private final ProdutoRepository produtoRepository;
 
-	private final Clock relogio;
+	private final Clock clock;
 
-	ProdutoService(ProdutoRepository produtos, Clock relogio) {
-		this.produtos = produtos;
-		this.relogio = relogio;
+	ProdutoService(ProdutoRepository produtoRepository, Clock clock) {
+		this.produtoRepository = produtoRepository;
+		this.clock = clock;
 	}
 
 	@Transactional(readOnly = true)
@@ -40,7 +40,7 @@ public class ProdutoService {
 	public ProdutoDetalhe cadastrar(CadastroDeProduto cadastro) {
 		try {
 			// saveAndFlush envia o INSERT já. Com save, ele poderia sair só no commit, fora deste try.
-			return ProdutoDetalhe.de(produtos.saveAndFlush(new Produto(cadastro.sku(), cadastro, relogio.instant())));
+			return ProdutoDetalhe.de(produtoRepository.saveAndFlush(new Produto(cadastro.sku(), cadastro, clock.instant())));
 		}
 		catch (DataIntegrityViolationException erro) {
 			if (violou(erro, "uk_produto_sku")) {
@@ -70,12 +70,12 @@ public class ProdutoService {
 		}
 		produto.editar(edicao);
 		// O UPDATE sairia sozinho no commit. O flush adianta, para a resposta já ter a versão nova.
-		produtos.flush();
+		produtoRepository.flush();
 		return ProdutoDetalhe.de(produto);
 	}
 
 	private Produto encontrar(Long id) {
-		return produtos.findById(id).orElseThrow(() -> new NaoEncontradoException("Nenhum produto com o id " + id));
+		return produtoRepository.findById(id).orElseThrow(() -> new NaoEncontradoException("Nenhum produto com o id " + id));
 	}
 
 	/** O MySQL informa o nome com a tabela na frente: "produto.uk_produto_sku". */
@@ -94,7 +94,7 @@ public class ProdutoService {
 	@Transactional(readOnly = true)
 	public Pagina<ProdutoResumo> listar(FiltroDeProdutos filtro) {
 		conferirFaixaDePreco(filtro);
-		return Pagina.de(produtos.findAll(FiltrosSql.de(filtro), filtro.paginacao()).map(ProdutoResumo::de));
+		return Pagina.de(produtoRepository.findAll(FiltrosSql.de(filtro), filtro.paginacao()).map(ProdutoResumo::de));
 	}
 
 	/**
@@ -117,7 +117,7 @@ public class ProdutoService {
 				: Cursor.ler(cursor, filtro);
 
 		// O Spring Data monta a condição do cursor sozinho, a partir da ordenação e da posição.
-		Window<Produto> janela = produtos.findBy(FiltrosSql.de(filtro),
+		Window<Produto> janela = produtoRepository.findBy(FiltrosSql.de(filtro),
 				consulta -> consulta.sortBy(filtro.ordenacao()).limit(filtro.tamanho()).scroll(posicao));
 
 		String proximo = janela.hasNext() ? Cursor.depoisDe(janela.getContent().getLast(), filtro) : null;

@@ -41,22 +41,22 @@ class SalvarProdutosApiTest {
 			  "preco": 89.9, "estoque": 5 }""";
 
 	@Autowired
-	private MockMvc mvc;
+	private MockMvc mockMvc;
 
 	@Autowired
-	private JdbcTemplate jdbc;
+	private JdbcTemplate jdbcTemplate;
 
 	@BeforeEach
 	void limpar() {
-		jdbc.update("DELETE FROM produto");
+		jdbcTemplate.update("DELETE FROM produto");
 	}
 
 	private ResultActions cadastrar(String json) throws Exception {
-		return mvc.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content(json));
+		return mockMvc.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content(json));
 	}
 
 	private ResultActions editar(long id, String json) throws Exception {
-		return mvc.perform(put("/api/produtos/" + id).contentType(MediaType.APPLICATION_JSON).content(json));
+		return mockMvc.perform(put("/api/produtos/" + id).contentType(MediaType.APPLICATION_JSON).content(json));
 	}
 
 	private long cadastrarChaleira() throws Exception {
@@ -78,7 +78,7 @@ class SalvarProdutosApiTest {
 				.andExpect(jsonPath("$.criadoEm").exists())
 				.andReturn().getResponse();
 
-		String lido = mvc.perform(get(resposta.getHeader("Location"))).andExpect(status().isOk())
+		String lido = mockMvc.perform(get(resposta.getHeader("Location"))).andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
 		assertThat(lido).isEqualTo(resposta.getContentAsString());
 	}
@@ -128,7 +128,7 @@ class SalvarProdutosApiTest {
 		cadastrar(json).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.erros", aMapWithSize(1)))
 				.andExpect(jsonPath("$.erros." + campo).value(mensagem));
-		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM produto", Integer.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM produto", Integer.class)).isZero();
 	}
 
 	@Test
@@ -171,7 +171,7 @@ class SalvarProdutosApiTest {
 		editar(id, edicao("Edição do Beto", 0)).andExpect(status().isConflict())
 				.andExpect(jsonPath("$.detail").value(
 						"Outra pessoa alterou este registro. Recarregue e refaça a sua alteração."));
-		mvc.perform(get("/api/produtos/" + id)).andExpect(jsonPath("$.nome").value("Edição da Ana"));
+		mockMvc.perform(get("/api/produtos/" + id)).andExpect(jsonPath("$.nome").value("Edição da Ana"));
 	}
 
 	/**
@@ -213,10 +213,10 @@ class SalvarProdutosApiTest {
 
 	@Test
 	void produtoInexistenteResponde404() throws Exception {
-		mvc.perform(get("/api/produtos/999999")).andExpect(status().isNotFound())
+		mockMvc.perform(get("/api/produtos/999999")).andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("Nenhum produto com o id 999999"));
 		editar(999999, edicao("X", 0)).andExpect(status().isNotFound());
-		mvc.perform(get("/api/produtos/abc")).andExpect(status().isNotFound());
+		mockMvc.perform(get("/api/produtos/abc")).andExpect(status().isNotFound());
 	}
 
 }

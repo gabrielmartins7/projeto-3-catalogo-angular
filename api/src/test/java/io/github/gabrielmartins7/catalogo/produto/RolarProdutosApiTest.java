@@ -27,24 +27,24 @@ import org.springframework.test.web.servlet.MockMvc;
 class RolarProdutosApiTest {
 
 	@Autowired
-	private MockMvc mvc;
+	private MockMvc mockMvc;
 
 	@Autowired
-	private JdbcTemplate jdbc;
+	private JdbcTemplate jdbcTemplate;
 
 	/** 23 produtos com valores REPETIDOS (só 3 preços, 3 estoques...), o caso difícil para um cursor. */
 	@BeforeEach
 	void prepararProdutos() {
-		jdbc.update("DELETE FROM produto");
+		jdbcTemplate.update("DELETE FROM produto");
 		for (int i = 0; i < 23; i++) {
-			jdbc.update("INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em) "
+			jdbcTemplate.update("INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em) "
 							+ "VALUES (?, ?, 'CASA', ?, ?, ?)",
 					"X-" + i, "Mesa | " + i % 3, 10 + i % 3, i % 3, "2026-12-0" + (1 + i % 3) + " 12:00:00.123456");
 		}
 	}
 
 	private String rolar(String ordem, String cursor) throws Exception {
-		return mvc.perform(get("/api/produtos/rolagem").param("ordem", ordem).param("tamanho", "5")
+		return mockMvc.perform(get("/api/produtos/rolagem").param("ordem", ordem).param("tamanho", "5")
 						.param("cursor", cursor))
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
@@ -65,7 +65,7 @@ class RolarProdutosApiTest {
 		}
 		String coluna = ordem.split(",")[0].replace("criadoEm", "criado_em");
 		String direcao = ordem.endsWith("desc") ? " DESC" : " ASC";
-		assertThat(vistos).isEqualTo(jdbc.queryForList(
+		assertThat(vistos).isEqualTo(jdbcTemplate.queryForList(
 				"SELECT id FROM produto ORDER BY " + coluna + direcao + ", id" + direcao, Integer.class));
 	}
 
@@ -73,7 +73,7 @@ class RolarProdutosApiTest {
 	@Test
 	void produtoNovoNoMeioDaRolagemNaoCausaRepeticao() throws Exception {
 		String primeira = rolar("preco", "");
-		jdbc.update("INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em) "
+		jdbcTemplate.update("INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em) "
 				+ "VALUES ('NOVO', 'Novo', 'CASA', 1, 1, '2026-12-01')");
 		String segunda = rolar("preco", JsonPath.read(primeira, "$.proximo"));
 
@@ -86,7 +86,7 @@ class RolarProdutosApiTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"###", "YWJj", "cHJlY298MXwxMA"})
 	void cursorInvalidoResponde400(String cursor) throws Exception {
-		mvc.perform(get("/api/produtos/rolagem").param("ordem", "nome").param("cursor", cursor))
+		mockMvc.perform(get("/api/produtos/rolagem").param("ordem", "nome").param("cursor", cursor))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.erros.cursor").exists());
 	}

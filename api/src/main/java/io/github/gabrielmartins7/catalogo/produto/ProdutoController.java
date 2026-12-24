@@ -17,10 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/produtos")
 class ProdutoController {
 
-	private final ProdutoService service;
+	private final ProdutoService produtoService;
 
-	ProdutoController(ProdutoService service) {
-		this.service = service;
+	ProdutoController(ProdutoService produtoService) {
+		this.produtoService = produtoService;
 	}
 
 	/**
@@ -29,7 +29,7 @@ class ProdutoController {
 	 */
 	@GetMapping
 	Pagina<ProdutoResumo> listar(@Valid FiltroDeProdutos filtro) {
-		return service.listar(filtro);
+		return produtoService.listar(filtro);
 	}
 
 	/**
@@ -41,26 +41,26 @@ class ProdutoController {
 	 */
 	@GetMapping("/rolagem")
 	Rolagem<ProdutoResumo> rolar(@Valid FiltroDeProdutos filtro, @RequestParam(required = false) String cursor) {
-		return service.rolar(filtro, cursor);
+		return produtoService.rolar(filtro, cursor);
 	}
 
 	/** O \d+ só aceita números: sem ele, /api/produtos/abc daria erro de conversão em vez de 404. */
 	@GetMapping("/{id:\\d+}")
 	ProdutoDetalhe buscar(@PathVariable Long id) {
-		return service.buscar(id);
+		return produtoService.buscar(id);
 	}
 
 	/** 201 Created, com o endereço do produto novo no header Location. Exemplo: /api/produtos/25 */
 	@PostMapping
 	ResponseEntity<ProdutoDetalhe> cadastrar(@Valid @RequestBody CadastroDeProduto cadastro) {
-		ProdutoDetalhe produto = service.cadastrar(cadastro);
+		ProdutoDetalhe produto = produtoService.cadastrar(cadastro);
 		return ResponseEntity.created(URI.create("/api/produtos/" + produto.id())).body(produto);
 	}
 
 	/** PUT troca o produto inteiro: campo opcional ausente fica vazio. (PATCH mudaria só o que foi enviado.) */
 	@PutMapping("/{id:\\d+}")
 	ProdutoDetalhe editar(@PathVariable Long id, @Valid @RequestBody EdicaoDeProduto edicao) {
-		return service.editar(id, edicao);
+		return produtoService.editar(id, edicao);
 	}
 
 }

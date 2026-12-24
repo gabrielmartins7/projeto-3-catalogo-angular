@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 class RelogioConfig {
 
 	@Bean
-	Clock relogio() {
+	Clock clock() {
 		return Clock.systemUTC();
 	}
 

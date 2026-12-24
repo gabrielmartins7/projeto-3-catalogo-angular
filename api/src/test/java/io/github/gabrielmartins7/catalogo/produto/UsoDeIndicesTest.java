@@ -37,23 +37,23 @@ import org.testcontainers.mysql.MySQLContainer;
 class UsoDeIndicesTest {
 
 	@Autowired
-	private MockMvc mvc;
+	private MockMvc mockMvc;
 
 	@Autowired
-	private JdbcTemplate jdbc;
+	private JdbcTemplate jdbcTemplate;
 
 	@Autowired
-	private MySQLContainer mysql;
+	private MySQLContainer mySQLContainer;
 
 	/** Conexão de root, só do teste: o usuário comum não pode ler o performance_schema. */
-	private JdbcTemplate root;
+	private JdbcTemplate jdbcTemplateRoot;
 
 	@BeforeAll
 	void prepararDezMilProdutos() {
-		root = new JdbcTemplate(new DriverManagerDataSource(mysql.getJdbcUrl(), "root", mysql.getPassword()));
-		jdbc.update("DELETE FROM produto");
+		jdbcTemplateRoot = new JdbcTemplate(new DriverManagerDataSource(mySQLContainer.getJdbcUrl(), "root", mySQLContainer.getPassword()));
+		jdbcTemplate.update("DELETE FROM produto");
 		// 4 cópias da tabela de dígitos, combinadas: 10^4 = 10.000 linhas num comando só.
-		jdbc.update("""
+		jdbcTemplate.update("""
 				INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em)
 				WITH d AS (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
 				           UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9),
@@ -62,12 +62,12 @@ class UsoDeIndicesTest {
 				       ELT(1 + n % 4, 'CASA', 'LIVROS', 'ESPORTE', 'BELEZA'), CRC32(CONCAT('p', n)) % 100000 / 100,
 				       CRC32(CONCAT('e', n)) % 500, TIMESTAMP('2026-12-01') - INTERVAL n HOUR
 				FROM x""");
-		root.execute("ANALYZE TABLE " + mysql.getDatabaseName() + ".produto");
+		jdbcTemplateRoot.execute("ANALYZE TABLE " + mySQLContainer.getDatabaseName() + ".produto");
 	}
 
 	@AfterAll
 	void limpar() {
-		jdbc.update("DELETE FROM produto");
+		jdbcTemplate.update("DELETE FROM produto");
 	}
 
 	/** Cada linha: a URL e o máximo de linhas que a busca dos ITENS pode ler (o COUNT fica de fora). */
@@ -97,12 +97,12 @@ class UsoDeIndicesTest {
 	}
 
 	private long linhasLidas(String url) throws Exception {
-		root.execute("TRUNCATE TABLE performance_schema.events_statements_summary_by_digest"); // zera a contagem
-		mvc.perform(get(URI.create(url))).andExpect(status().isOk());
-		Long lidas = root.queryForObject("""
+		jdbcTemplateRoot.execute("TRUNCATE TABLE performance_schema.events_statements_summary_by_digest"); // zera a contagem
+		mockMvc.perform(get(URI.create(url))).andExpect(status().isOk());
+		Long lidas = jdbcTemplateRoot.queryForObject("""
 				SELECT SUM(sum_rows_examined) FROM performance_schema.events_statements_summary_by_digest
 				WHERE schema_name = ? AND digest_text LIKE '%FROM `produto`%' AND digest_text LIKE '%LIMIT%'""",
-				Long.class, mysql.getDatabaseName());
+				Long.class, mySQLContainer.getDatabaseName());
 		return lidas == null ? 0 : lidas;
 	}
 

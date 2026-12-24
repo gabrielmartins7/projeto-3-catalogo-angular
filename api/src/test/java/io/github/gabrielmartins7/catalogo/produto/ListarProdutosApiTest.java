@@ -37,15 +37,15 @@ import org.springframework.test.web.servlet.ResultActions;
 class ListarProdutosApiTest {
 
 	@Autowired
-	private MockMvc mvc;
+	private MockMvc mockMvc;
 
 	@Autowired
-	private JdbcTemplate jdbc;
+	private JdbcTemplate jdbcTemplate;
 
 	/** Todo teste começa com os mesmos 5 produtos, seja qual for a ordem em que o JUnit os rode. */
 	@BeforeEach
 	void prepararProdutos() {
-		jdbc.update("DELETE FROM produto");
+		jdbcTemplate.update("DELETE FROM produto");
 		inserir("CAS-1", "Café em grãos", "CASA", "74.50");
 		inserir("CAS-2", "Cafeteira italiana", "CASA", "89.90");
 		inserir("LIV-1", "Atlas ilustrado", "LIVROS", "129.00");
@@ -54,7 +54,7 @@ class ListarProdutosApiTest {
 	}
 
 	private void inserir(String sku, String nome, String categoria, String preco) {
-		jdbc.update("INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em) "
+		jdbcTemplate.update("INSERT INTO produto (sku, nome, categoria, preco, estoque, criado_em) "
 				+ "VALUES (?, ?, ?, ?, 10, '2026-12-01 12:00:00')", sku, nome, categoria, preco);
 	}
 
@@ -63,7 +63,7 @@ class ListarProdutosApiTest {
 		for (int i = 0; i < parametros.length; i += 2) {
 			pedido.param(parametros[i], parametros[i + 1]);
 		}
-		return mvc.perform(pedido);
+		return mockMvc.perform(pedido);
 	}
 
 	/** Sem parâmetros: todos, em ordem alfabética, na primeira página de 20. */
@@ -173,7 +173,7 @@ class ListarProdutosApiTest {
 	 */
 	@Test
 	void precosIguaisNaoRepetemNemSomemEntrePaginas() throws Exception {
-		jdbc.update("DELETE FROM produto");
+		jdbcTemplate.update("DELETE FROM produto");
 		for (int i = 0; i < 30; i++) {
 			inserir("X-" + i, "Produto " + (30 - i), "CASA", "10.00");
 		}

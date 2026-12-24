@@ -23,15 +23,15 @@ import org.springframework.test.web.servlet.MockMvc;
 class CatalogoApplicationTests {
 
 	@Autowired
-	private JdbcTemplate jdbc;
+	private JdbcTemplate jdbcTemplate;
 
 	@Autowired
-	private MockMvc mvc;
+	private MockMvc mockMvc;
 
 	/** Cenário: pergunta a versão ao próprio banco. Esperado: algo como "9.7.4". */
 	@Test
 	void usaOMysqlLts() {
-		assertThat(jdbc.queryForObject("SELECT VERSION()", String.class)).startsWith("9.7.");
+		assertThat(jdbcTemplate.queryForObject("SELECT VERSION()", String.class)).startsWith("9.7.");
 	}
 
 	/**
@@ -42,13 +42,13 @@ class CatalogoApplicationTests {
 	 */
 	@Test
 	void aComparacaoIgnoraAcentoEMaiuscula() {
-		assertThat(jdbc.queryForObject("SELECT 'Café' = 'cafe'", Integer.class)).isEqualTo(1);
+		assertThat(jdbcTemplate.queryForObject("SELECT 'Café' = 'cafe'", Integer.class)).isEqualTo(1);
 	}
 
 	/** Cenário: a tela inicial consulta a saúde da API. Esperado: 200, com o banco UP. */
 	@Test
 	void healthMostraOBancoNoAr() throws Exception {
-		mvc.perform(get("/actuator/health"))
+		mockMvc.perform(get("/actuator/health"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("UP"))
 				.andExpect(jsonPath("$.components.db.status").value("UP"));
