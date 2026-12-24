@@ -15,6 +15,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AvisoService } from '../aviso-service';
 import { ErroDaApi, lerErroDaApi } from '../erro-da-api';
+import { FocoService } from '../foco-service';
 import { CampoAcessivel, ErroDoCampo } from '../formulario/erro-do-campo';
 import { IdiomaService, Parametros } from '../idioma/idioma-service';
 import { Chave } from '../idioma/textos/pt-br';
@@ -57,12 +58,12 @@ function camposDe(produto: ProdutoDetalhe | undefined): CamposDoProduto {
   selector: 'app-formulario-de-produto',
   imports: [CampoAcessivel, ErroDoCampo, FormField, FormRoot, RouterLink, Traduz],
   template: `
-    <h2>{{ (id() ? 'form.editar' : 'form.novo') | traduz }}</h2>
+    <h2 tabindex="-1">{{ (id() ? 'form.editar' : 'form.novo') | traduz }}</h2>
 
     @if (erroAoCarregar(); as erro) {
       <p role="alert" class="erro">{{ erro.mensagem | traduz }}</p>
       @if (erro.podeRepetir) {
-        <button type="button" (click)="produto.reload()">
+        <button type="button" (click)="tentarDeNovo()">
           {{ 'comum.tentarDeNovo' | traduz }}
         </button>
       }
@@ -160,6 +161,7 @@ function camposDe(produto: ProdutoDetalhe | undefined): CamposDoProduto {
 export class FormularioDeProduto {
   private readonly produtoService = inject(ProdutoService);
   private readonly avisoService = inject(AvisoService);
+  private readonly focoService = inject(FocoService);
   private readonly idiomaService = inject(IdiomaService);
   private readonly router = inject(Router);
 
@@ -203,9 +205,11 @@ export class FormularioDeProduto {
         message: this.texto('validacao.formatoDoSku'),
       });
 
-      // required aceitaria "   "; por isso uma regra própria. Sem retorno = sem erro.
+      // required também põe o atributo "required" no campo, e o leitor de tela diz "obrigatório".
+      // Só que ele aceita "   "; esse caso fica com a regra seguinte. Sem retorno = sem erro.
+      required(produto.nome, { message: this.texto('validacao.nome') });
       validate(produto.nome, ({ value }) =>
-        value().trim()
+        value() === '' || value().trim()
           ? undefined
           : { kind: 'vazio', message: this.idiomaService.traduzir('validacao.nome') },
       );
@@ -296,5 +300,12 @@ export class FormularioDeProduto {
     this.falha.set(undefined);
     this.produto.reload();
     this.formulario().reset(); // limpa o "já visitado" dos campos; os valores chegam com o produto
+    this.focoService.focarTitulo(); // o botão clicado some junto com o alerta
+  }
+
+  /** Falhou ao ABRIR o produto: busca outra vez. */
+  protected tentarDeNovo(): void {
+    this.produto.reload();
+    this.focoService.focarTitulo();
   }
 }

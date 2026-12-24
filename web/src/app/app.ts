@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AvisoService } from './aviso-service';
+import { FocoService } from './foco-service';
 import { SeletorDeIdioma } from './idioma/seletor-de-idioma';
 import { Traduz } from './idioma/traduz';
 import { SaudeApi } from './saude-api';
@@ -41,4 +42,9 @@ import { SaudeApi } from './saude-api';
 })
 export class App {
   protected readonly avisoService = inject(AvisoService);
+
+  constructor() {
+    // Só injetar já basta: o serviço nasce aqui e passa a escutar as navegações.
+    inject(FocoService);
+  }
 }

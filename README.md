@@ -43,6 +43,10 @@ Para acrescentar um texto da tela:
 
 As mensagens de erro da API ficam em [`messages*.properties`](api/src/main/resources), e o idioma vem do header `Accept-Language`.
 
+### Acessibilidade
+
+A tela inteira funciona só com o teclado, e o foco vai para o título quando ela muda. [`acessibilidade.spec.ts`](web/src/app/acessibilidade.spec.ts) roda o [axe](https://github.com/dequelabs/axe-core) em cada situação (lista, erros, conflito) e segue o foco.
+
 ## API
 
 ### GET /api/produtos
