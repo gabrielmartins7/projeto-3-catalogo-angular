@@ -1,5 +1,7 @@
 # Catálogo de produtos
 
+[![CI](https://github.com/gabrielmartins7/projeto-3-catalogo-angular/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gabrielmartins7/projeto-3-catalogo-angular/actions/workflows/ci.yml)
+
 Catálogo com listagem filtrada, ordenada e paginada, e cadastro de produtos. Projeto de estudo, com dados fictícios.
 
 - **Filtro na URL:** F5, botão Voltar e link compartilhado preservam a busca.
