@@ -1,0 +1,36 @@
+# Containers que a API precisa no desenvolvimento.
+# Você não precisa rodar "docker compose up": o Spring Boot lê este arquivo
+# ao subir, inicia o MySQL e o para quando você desliga com Ctrl+C.
+services:
+  mysql:
+    # 9.7 = versão LTS (suporte longo). Evite "latest": ela muda sozinha.
+    image: mysql:9.7
+    environment:
+      # Na primeira subida, a imagem cria este banco e este usuário.
+      # Senhas fictícias: só valem neste container da sua máquina.
+      MYSQL_DATABASE: catalogo
+      MYSQL_USER: catalogo
+      MYSQL_PASSWORD: catalogo
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      # "porta da sua máquina:porta do container".
+      # A 3306 já é de outro MySQL, então este sai pela 3307.
+      # 127.0.0.1 = só a sua máquina acessa; sem isso, a rede toda veria o banco.
+      - "127.0.0.1:3307:3306"
+    volumes:
+      # Os dados sobrevivem quando o container é recriado. Importante na
+      # etapa 3, para não gerar 1 milhão de produtos toda vez.
+      - dados-mysql:/var/lib/mysql
+    healthcheck:
+      # O Spring espera o MySQL ficar "healthy" antes de conectar.
+      # -h 127.0.0.1 força TCP: durante a preparação, o MySQL só atende pelo
+      # socket, e sem isto o teste diria "pronto" cedo demais.
+      # $$ = um $ literal; com um só, o Compose tentaria trocar pela
+      # variável da sua máquina.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u catalogo -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dados-mysql:

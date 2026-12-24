@@ -19,7 +19,7 @@ cd api
 # Terminal 2: tela em http://localhost:4200
 cd web
 npm ci
-npm start
+npm start                   # no PowerShell, se der erro de execução de scripts: npm.cmd start
 ```
 
 ## Testes
