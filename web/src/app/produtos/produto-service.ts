@@ -1,10 +1,20 @@
-import { httpResource, HttpResourceRef } from '@angular/common/http';
-import { Service } from '@angular/core';
-import { FiltroDeProdutos, Pagina, ProdutoResumo } from './produto';
+import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import {
+  CadastroDeProduto,
+  EdicaoDeProduto,
+  FiltroDeProdutos,
+  Pagina,
+  ProdutoDetalhe,
+  ProdutoResumo,
+} from './produto';
 
 /** Conversa com /api/produtos. @Service() é o atalho do Angular 22 para um serviço único na aplicação. */
 @Service()
 export class ProdutoService {
+  private readonly httpClient = inject(HttpClient);
+
   /**
    * Devolve a listagem como signals (value, isLoading, error).
    *
@@ -21,6 +31,26 @@ export class ProdutoService {
       url: '/api/produtos',
       params: semVazios(filtro()),
     }));
+  }
+
+  /** Um produto, para edição. Sem id (cadastro), devolve undefined e o httpResource não busca nada. */
+  buscar(id: () => string | undefined): HttpResourceRef<ProdutoDetalhe | undefined> {
+    return httpResource<ProdutoDetalhe>(() => {
+      const valor = id();
+      return valor === undefined ? undefined : `/api/produtos/${encodeURIComponent(valor)}`;
+    });
+  }
+
+  /**
+   * Gravações usam HttpClient, e não httpResource. O resource refaz ou cancela o pedido quando um signal
+   * muda: ótimo para ler, perigoso para gravar. firstValueFrom troca o Observable por uma Promise.
+   */
+  cadastrar(produto: CadastroDeProduto): Promise<ProdutoDetalhe> {
+    return firstValueFrom(this.httpClient.post<ProdutoDetalhe>('/api/produtos', produto));
+  }
+
+  editar(id: number, produto: EdicaoDeProduto): Promise<ProdutoDetalhe> {
+    return firstValueFrom(this.httpClient.put<ProdutoDetalhe>(`/api/produtos/${id}`, produto));
   }
 }
 

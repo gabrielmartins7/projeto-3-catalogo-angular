@@ -21,6 +21,7 @@ import { TabelaDeProdutos } from './tabela-de-produtos';
   imports: [DecimalPipe, Filtros, Paginador, RouterLink, TabelaDeProdutos],
   template: `
     <h2>Produtos</h2>
+    <p><a routerLink="/produtos/novo" queryParamsHandling="preserve">Novo produto</a></p>
 
     <app-filtros [filtro]="filtro()" [erros]="erro()?.campos ?? {}" (mudou)="filtrar($event)" />
 

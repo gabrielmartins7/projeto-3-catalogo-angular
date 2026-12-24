@@ -37,6 +37,30 @@ export interface ProdutoResumo {
   criadoEm: string;
 }
 
+/** O produto completo, para a tela de edição. */
+export interface ProdutoDetalhe extends ProdutoResumo {
+  descricao: string | null;
+  /** Volta para a API ao salvar. Se outra pessoa salvou antes, ela não bate, e a API responde 409. */
+  versao: number;
+}
+
+/** O que o usuário pode alterar. */
+export interface DadosDoProduto {
+  nome: string;
+  descricao: string;
+  categoria: Categoria;
+  preco: number;
+  estoque: number;
+}
+
+export interface CadastroDeProduto extends DadosDoProduto {
+  sku: string;
+}
+
+export interface EdicaoDeProduto extends DadosDoProduto {
+  versao: number;
+}
+
 export interface Pagina<T> {
   itens: T[];
   /** Começa em 0. A tela mostra pagina + 1. */

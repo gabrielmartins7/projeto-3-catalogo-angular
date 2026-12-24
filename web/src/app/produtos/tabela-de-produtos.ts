@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NOME_DA_CATEGORIA, ProdutoResumo } from './produto';
 
 /** Uma coluna. Sem "campo", ela não ordena. O campo é o nome que a API aceita em ?ordem=. */
@@ -12,7 +13,7 @@ interface Coluna {
 /** Mostra os produtos e avisa quando o usuário pede outra ordenação. */
 @Component({
   selector: 'app-tabela-de-produtos',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink],
   template: `
     <table>
       <!-- caption: o título da tabela para o leitor de tela. Fica fora da vista, mas não do áudio. -->
@@ -45,7 +46,12 @@ interface Coluna {
         <!-- track pelo id: ao mudar a ordem, o Angular MOVE as linhas em vez de recriar todas. -->
         @for (produto of produtos(); track produto.id) {
           <tr>
-            <th scope="row">{{ produto.nome }}</th>
+            <th scope="row">
+              <!-- preserve leva o filtro junto na URL, para a volta cair no mesmo lugar da lista. -->
+              <a [routerLink]="['/produtos', produto.id]" queryParamsHandling="preserve">{{
+                produto.nome
+              }}</a>
+            </th>
             <td>{{ produto.sku }}</td>
             <td>{{ nomeDaCategoria[produto.categoria] }}</td>
             <td class="numero">{{ produto.preco | currency }}</td>

@@ -30,6 +30,8 @@ A listagem fica em `/produtos`. Busca, categoria, faixa de preço, ordenação e
 http://localhost:4200/produtos?busca=cafe&categoria=CASA&ordem=preco,desc
 ```
 
+O cadastro fica em `/produtos/novo` e a edição em `/produtos/{id}`. Os erros da API aparecem no campo certo, e, se outra pessoa salvou antes, a tela avisa sem perder o que foi digitado.
+
 ## API
 
 ### GET /api/produtos

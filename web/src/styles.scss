@@ -25,17 +25,23 @@ body {
 /* Campos e botões não herdam a fonte da página por padrão. */
 input,
 select,
+textarea,
 button {
   font: inherit;
   color: inherit;
 }
 
 input,
-select {
+select,
+textarea {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--borda);
   border-radius: 0.375rem;
   background: var(--fundo);
+
+  &:read-only:not(select) {
+    opacity: 0.7;
+  }
 
   &[aria-invalid='true'] {
     border-color: var(--perigo);
@@ -72,6 +78,13 @@ a {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Vazio, o aviso não ocupa espaço. */
+.aviso:not(:empty) {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--destaque);
+  border-radius: 0.375rem;
 }
 
 footer {
