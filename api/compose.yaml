@@ -5,6 +5,9 @@ services:
   mysql:
     # 9.7 = versão LTS (suporte longo). Evite "latest": ela muda sozinha.
     image: mysql:9.7
+    # Memória do MySQL para dados e índices. O padrão (128 MB) é menor que a nossa
+    # tabela com índices (564 MB), e ele ficaria relendo o disco o tempo todo.
+    command: --innodb-buffer-pool-size=512M
     environment:
       # Na primeira subida, a imagem cria este banco e este usuário.
       # Senhas fictícias: só valem neste container da sua máquina.
