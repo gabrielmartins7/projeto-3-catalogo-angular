@@ -22,6 +22,33 @@ npm ci
 npm start                   # no PowerShell, se der erro de execução de scripts: npm.cmd start
 ```
 
+## API
+
+### GET /api/produtos
+
+Lista produtos por página. Todos os parâmetros são opcionais, e os filtros se somam.
+
+| Parâmetro | Exemplo | O que faz | Padrão |
+|---|---|---|---|
+| `busca` | `cafe` | Parte do nome ou começo do SKU, sem diferenciar acento nem maiúscula | |
+| `categoria` | `CASA` | `ELETRONICOS`, `LIVROS`, `CASA`, `ESPORTE`, `BRINQUEDOS` ou `BELEZA` | |
+| `precoMin`, `precoMax` | `50` | Faixa de preço, com os limites incluídos | |
+| `ordem` | `preco,desc` | `nome`, `preco`, `estoque` ou `criadoEm`, com `,asc` ou `,desc` | `nome,asc` |
+| `pagina` | `0` | Começa em 0 | `0` |
+| `tamanho` | `20` | De 1 a 100 | `20` |
+
+```bash
+curl "localhost:8080/api/produtos?busca=cafe&ordem=preco,desc"
+```
+
+Parâmetro inválido responde `400` em [Problem Details](https://www.rfc-editor.org/rfc/rfc9457), com a mensagem por campo:
+
+```json
+{ "title": "Bad Request", "status": 400, "detail": "Dados inválidos", "erros": { "tamanho": "use de 1 a 100" } }
+```
+
+O `spring-boot:run` liga o perfil `dev`, que cadastra 24 produtos de exemplo. O `.jar` e os testes não usam esse perfil.
+
 ## Testes
 
 ```bash
